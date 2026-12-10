@@ -1,0 +1,1982 @@
+[
+  {
+    "route": "home",
+    "viewport": "mobile-320",
+    "width": 320,
+    "documentWidth": 320,
+    "clientWidth": 320,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-listing",
+    "viewport": "mobile-320",
+    "width": 320,
+    "documentWidth": 320,
+    "clientWidth": 320,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-listing-page",
+    "viewport": "mobile-320",
+    "width": 320,
+    "documentWidth": 320,
+    "clientWidth": 320,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "home-page",
+    "viewport": "mobile-320",
+    "width": 320,
+    "documentWidth": 320,
+    "clientWidth": 320,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-details",
+    "viewport": "mobile-320",
+    "width": 320,
+    "documentWidth": 320,
+    "clientWidth": 320,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "cart",
+    "viewport": "mobile-320",
+    "width": 320,
+    "documentWidth": 320,
+    "clientWidth": 320,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "cart-product",
+    "viewport": "mobile-320",
+    "width": 320,
+    "documentWidth": 320,
+    "clientWidth": 320,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "shipping",
+    "viewport": "mobile-320",
+    "width": 320,
+    "documentWidth": 320,
+    "clientWidth": 320,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "payment",
+    "viewport": "mobile-320",
+    "width": 320,
+    "documentWidth": 320,
+    "clientWidth": 320,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "place-order",
+    "viewport": "mobile-320",
+    "width": 320,
+    "documentWidth": 320,
+    "clientWidth": 320,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "profile-order-history",
+    "viewport": "mobile-320",
+    "width": 320,
+    "documentWidth": 320,
+    "clientWidth": 320,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "order-details",
+    "viewport": "mobile-320",
+    "width": 320,
+    "documentWidth": 320,
+    "clientWidth": 320,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "blog-listing",
+    "viewport": "mobile-320",
+    "width": 320,
+    "documentWidth": 320,
+    "clientWidth": 320,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "blog-article",
+    "viewport": "mobile-320",
+    "width": 320,
+    "documentWidth": 320,
+    "clientWidth": 320,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "login",
+    "viewport": "mobile-320",
+    "width": 320,
+    "documentWidth": 320,
+    "clientWidth": 320,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "register",
+    "viewport": "mobile-320",
+    "width": 320,
+    "documentWidth": 320,
+    "clientWidth": 320,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-users",
+    "viewport": "mobile-320",
+    "width": 320,
+    "documentWidth": 320,
+    "clientWidth": 320,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-user-edit",
+    "viewport": "mobile-320",
+    "width": 320,
+    "documentWidth": 320,
+    "clientWidth": 320,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-products",
+    "viewport": "mobile-320",
+    "width": 320,
+    "documentWidth": 320,
+    "clientWidth": 320,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-products-page",
+    "viewport": "mobile-320",
+    "width": 320,
+    "documentWidth": 320,
+    "clientWidth": 320,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-product-edit",
+    "viewport": "mobile-320",
+    "width": 320,
+    "documentWidth": 320,
+    "clientWidth": 320,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-orders",
+    "viewport": "mobile-320",
+    "width": 320,
+    "documentWidth": 320,
+    "clientWidth": 320,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "home",
+    "viewport": "mobile-360",
+    "width": 360,
+    "documentWidth": 360,
+    "clientWidth": 360,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-listing",
+    "viewport": "mobile-360",
+    "width": 360,
+    "documentWidth": 360,
+    "clientWidth": 360,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-listing-page",
+    "viewport": "mobile-360",
+    "width": 360,
+    "documentWidth": 360,
+    "clientWidth": 360,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "home-page",
+    "viewport": "mobile-360",
+    "width": 360,
+    "documentWidth": 360,
+    "clientWidth": 360,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-details",
+    "viewport": "mobile-360",
+    "width": 360,
+    "documentWidth": 360,
+    "clientWidth": 360,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "cart",
+    "viewport": "mobile-360",
+    "width": 360,
+    "documentWidth": 360,
+    "clientWidth": 360,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "cart-product",
+    "viewport": "mobile-360",
+    "width": 360,
+    "documentWidth": 360,
+    "clientWidth": 360,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "shipping",
+    "viewport": "mobile-360",
+    "width": 360,
+    "documentWidth": 360,
+    "clientWidth": 360,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "payment",
+    "viewport": "mobile-360",
+    "width": 360,
+    "documentWidth": 360,
+    "clientWidth": 360,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "place-order",
+    "viewport": "mobile-360",
+    "width": 360,
+    "documentWidth": 360,
+    "clientWidth": 360,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "profile-order-history",
+    "viewport": "mobile-360",
+    "width": 360,
+    "documentWidth": 360,
+    "clientWidth": 360,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "order-details",
+    "viewport": "mobile-360",
+    "width": 360,
+    "documentWidth": 360,
+    "clientWidth": 360,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "blog-listing",
+    "viewport": "mobile-360",
+    "width": 360,
+    "documentWidth": 360,
+    "clientWidth": 360,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "blog-article",
+    "viewport": "mobile-360",
+    "width": 360,
+    "documentWidth": 360,
+    "clientWidth": 360,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "login",
+    "viewport": "mobile-360",
+    "width": 360,
+    "documentWidth": 360,
+    "clientWidth": 360,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "register",
+    "viewport": "mobile-360",
+    "width": 360,
+    "documentWidth": 360,
+    "clientWidth": 360,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-users",
+    "viewport": "mobile-360",
+    "width": 360,
+    "documentWidth": 360,
+    "clientWidth": 360,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-user-edit",
+    "viewport": "mobile-360",
+    "width": 360,
+    "documentWidth": 360,
+    "clientWidth": 360,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-products",
+    "viewport": "mobile-360",
+    "width": 360,
+    "documentWidth": 360,
+    "clientWidth": 360,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-products-page",
+    "viewport": "mobile-360",
+    "width": 360,
+    "documentWidth": 360,
+    "clientWidth": 360,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-product-edit",
+    "viewport": "mobile-360",
+    "width": 360,
+    "documentWidth": 360,
+    "clientWidth": 360,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-orders",
+    "viewport": "mobile-360",
+    "width": 360,
+    "documentWidth": 360,
+    "clientWidth": 360,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "home",
+    "viewport": "mobile-390",
+    "width": 390,
+    "documentWidth": 390,
+    "clientWidth": 390,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-listing",
+    "viewport": "mobile-390",
+    "width": 390,
+    "documentWidth": 390,
+    "clientWidth": 390,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-listing-page",
+    "viewport": "mobile-390",
+    "width": 390,
+    "documentWidth": 390,
+    "clientWidth": 390,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "home-page",
+    "viewport": "mobile-390",
+    "width": 390,
+    "documentWidth": 390,
+    "clientWidth": 390,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-details",
+    "viewport": "mobile-390",
+    "width": 390,
+    "documentWidth": 390,
+    "clientWidth": 390,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "cart",
+    "viewport": "mobile-390",
+    "width": 390,
+    "documentWidth": 390,
+    "clientWidth": 390,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "cart-product",
+    "viewport": "mobile-390",
+    "width": 390,
+    "documentWidth": 390,
+    "clientWidth": 390,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "shipping",
+    "viewport": "mobile-390",
+    "width": 390,
+    "documentWidth": 390,
+    "clientWidth": 390,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "payment",
+    "viewport": "mobile-390",
+    "width": 390,
+    "documentWidth": 390,
+    "clientWidth": 390,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "place-order",
+    "viewport": "mobile-390",
+    "width": 390,
+    "documentWidth": 390,
+    "clientWidth": 390,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "profile-order-history",
+    "viewport": "mobile-390",
+    "width": 390,
+    "documentWidth": 390,
+    "clientWidth": 390,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "order-details",
+    "viewport": "mobile-390",
+    "width": 390,
+    "documentWidth": 390,
+    "clientWidth": 390,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "blog-listing",
+    "viewport": "mobile-390",
+    "width": 390,
+    "documentWidth": 390,
+    "clientWidth": 390,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "blog-article",
+    "viewport": "mobile-390",
+    "width": 390,
+    "documentWidth": 390,
+    "clientWidth": 390,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "login",
+    "viewport": "mobile-390",
+    "width": 390,
+    "documentWidth": 390,
+    "clientWidth": 390,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "register",
+    "viewport": "mobile-390",
+    "width": 390,
+    "documentWidth": 390,
+    "clientWidth": 390,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-users",
+    "viewport": "mobile-390",
+    "width": 390,
+    "documentWidth": 390,
+    "clientWidth": 390,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-user-edit",
+    "viewport": "mobile-390",
+    "width": 390,
+    "documentWidth": 390,
+    "clientWidth": 390,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-products",
+    "viewport": "mobile-390",
+    "width": 390,
+    "documentWidth": 390,
+    "clientWidth": 390,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-products-page",
+    "viewport": "mobile-390",
+    "width": 390,
+    "documentWidth": 390,
+    "clientWidth": 390,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-product-edit",
+    "viewport": "mobile-390",
+    "width": 390,
+    "documentWidth": 390,
+    "clientWidth": 390,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-orders",
+    "viewport": "mobile-390",
+    "width": 390,
+    "documentWidth": 390,
+    "clientWidth": 390,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "home",
+    "viewport": "mobile-430",
+    "width": 430,
+    "documentWidth": 430,
+    "clientWidth": 430,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-listing",
+    "viewport": "mobile-430",
+    "width": 430,
+    "documentWidth": 430,
+    "clientWidth": 430,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-listing-page",
+    "viewport": "mobile-430",
+    "width": 430,
+    "documentWidth": 430,
+    "clientWidth": 430,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "home-page",
+    "viewport": "mobile-430",
+    "width": 430,
+    "documentWidth": 430,
+    "clientWidth": 430,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-details",
+    "viewport": "mobile-430",
+    "width": 430,
+    "documentWidth": 430,
+    "clientWidth": 430,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "cart",
+    "viewport": "mobile-430",
+    "width": 430,
+    "documentWidth": 430,
+    "clientWidth": 430,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "cart-product",
+    "viewport": "mobile-430",
+    "width": 430,
+    "documentWidth": 430,
+    "clientWidth": 430,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "shipping",
+    "viewport": "mobile-430",
+    "width": 430,
+    "documentWidth": 430,
+    "clientWidth": 430,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "payment",
+    "viewport": "mobile-430",
+    "width": 430,
+    "documentWidth": 430,
+    "clientWidth": 430,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "place-order",
+    "viewport": "mobile-430",
+    "width": 430,
+    "documentWidth": 430,
+    "clientWidth": 430,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "profile-order-history",
+    "viewport": "mobile-430",
+    "width": 430,
+    "documentWidth": 430,
+    "clientWidth": 430,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "order-details",
+    "viewport": "mobile-430",
+    "width": 430,
+    "documentWidth": 430,
+    "clientWidth": 430,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "blog-listing",
+    "viewport": "mobile-430",
+    "width": 430,
+    "documentWidth": 430,
+    "clientWidth": 430,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "blog-article",
+    "viewport": "mobile-430",
+    "width": 430,
+    "documentWidth": 430,
+    "clientWidth": 430,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "login",
+    "viewport": "mobile-430",
+    "width": 430,
+    "documentWidth": 430,
+    "clientWidth": 430,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "register",
+    "viewport": "mobile-430",
+    "width": 430,
+    "documentWidth": 430,
+    "clientWidth": 430,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-users",
+    "viewport": "mobile-430",
+    "width": 430,
+    "documentWidth": 430,
+    "clientWidth": 430,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-user-edit",
+    "viewport": "mobile-430",
+    "width": 430,
+    "documentWidth": 430,
+    "clientWidth": 430,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-products",
+    "viewport": "mobile-430",
+    "width": 430,
+    "documentWidth": 430,
+    "clientWidth": 430,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-products-page",
+    "viewport": "mobile-430",
+    "width": 430,
+    "documentWidth": 430,
+    "clientWidth": 430,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-product-edit",
+    "viewport": "mobile-430",
+    "width": 430,
+    "documentWidth": 430,
+    "clientWidth": 430,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-orders",
+    "viewport": "mobile-430",
+    "width": 430,
+    "documentWidth": 430,
+    "clientWidth": 430,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "home",
+    "viewport": "tablet-768",
+    "width": 768,
+    "documentWidth": 768,
+    "clientWidth": 768,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-listing",
+    "viewport": "tablet-768",
+    "width": 768,
+    "documentWidth": 768,
+    "clientWidth": 768,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-listing-page",
+    "viewport": "tablet-768",
+    "width": 768,
+    "documentWidth": 768,
+    "clientWidth": 768,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "home-page",
+    "viewport": "tablet-768",
+    "width": 768,
+    "documentWidth": 768,
+    "clientWidth": 768,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-details",
+    "viewport": "tablet-768",
+    "width": 768,
+    "documentWidth": 768,
+    "clientWidth": 768,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "cart",
+    "viewport": "tablet-768",
+    "width": 768,
+    "documentWidth": 768,
+    "clientWidth": 768,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "cart-product",
+    "viewport": "tablet-768",
+    "width": 768,
+    "documentWidth": 768,
+    "clientWidth": 768,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "shipping",
+    "viewport": "tablet-768",
+    "width": 768,
+    "documentWidth": 768,
+    "clientWidth": 768,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "payment",
+    "viewport": "tablet-768",
+    "width": 768,
+    "documentWidth": 768,
+    "clientWidth": 768,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "place-order",
+    "viewport": "tablet-768",
+    "width": 768,
+    "documentWidth": 768,
+    "clientWidth": 768,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "profile-order-history",
+    "viewport": "tablet-768",
+    "width": 768,
+    "documentWidth": 768,
+    "clientWidth": 768,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "order-details",
+    "viewport": "tablet-768",
+    "width": 768,
+    "documentWidth": 768,
+    "clientWidth": 768,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "blog-listing",
+    "viewport": "tablet-768",
+    "width": 768,
+    "documentWidth": 768,
+    "clientWidth": 768,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "blog-article",
+    "viewport": "tablet-768",
+    "width": 768,
+    "documentWidth": 768,
+    "clientWidth": 768,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "login",
+    "viewport": "tablet-768",
+    "width": 768,
+    "documentWidth": 768,
+    "clientWidth": 768,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "register",
+    "viewport": "tablet-768",
+    "width": 768,
+    "documentWidth": 768,
+    "clientWidth": 768,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-users",
+    "viewport": "tablet-768",
+    "width": 768,
+    "documentWidth": 768,
+    "clientWidth": 768,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-user-edit",
+    "viewport": "tablet-768",
+    "width": 768,
+    "documentWidth": 768,
+    "clientWidth": 768,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-products",
+    "viewport": "tablet-768",
+    "width": 768,
+    "documentWidth": 768,
+    "clientWidth": 768,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-products-page",
+    "viewport": "tablet-768",
+    "width": 768,
+    "documentWidth": 768,
+    "clientWidth": 768,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-product-edit",
+    "viewport": "tablet-768",
+    "width": 768,
+    "documentWidth": 768,
+    "clientWidth": 768,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-orders",
+    "viewport": "tablet-768",
+    "width": 768,
+    "documentWidth": 768,
+    "clientWidth": 768,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "home",
+    "viewport": "tablet-1024",
+    "width": 1024,
+    "documentWidth": 1024,
+    "clientWidth": 1024,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-listing",
+    "viewport": "tablet-1024",
+    "width": 1024,
+    "documentWidth": 1024,
+    "clientWidth": 1024,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-listing-page",
+    "viewport": "tablet-1024",
+    "width": 1024,
+    "documentWidth": 1024,
+    "clientWidth": 1024,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "home-page",
+    "viewport": "tablet-1024",
+    "width": 1024,
+    "documentWidth": 1024,
+    "clientWidth": 1024,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-details",
+    "viewport": "tablet-1024",
+    "width": 1024,
+    "documentWidth": 1024,
+    "clientWidth": 1024,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "cart",
+    "viewport": "tablet-1024",
+    "width": 1024,
+    "documentWidth": 1024,
+    "clientWidth": 1024,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "cart-product",
+    "viewport": "tablet-1024",
+    "width": 1024,
+    "documentWidth": 1024,
+    "clientWidth": 1024,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "shipping",
+    "viewport": "tablet-1024",
+    "width": 1024,
+    "documentWidth": 1024,
+    "clientWidth": 1024,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "payment",
+    "viewport": "tablet-1024",
+    "width": 1024,
+    "documentWidth": 1024,
+    "clientWidth": 1024,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "place-order",
+    "viewport": "tablet-1024",
+    "width": 1024,
+    "documentWidth": 1024,
+    "clientWidth": 1024,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "profile-order-history",
+    "viewport": "tablet-1024",
+    "width": 1024,
+    "documentWidth": 1024,
+    "clientWidth": 1024,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "order-details",
+    "viewport": "tablet-1024",
+    "width": 1024,
+    "documentWidth": 1024,
+    "clientWidth": 1024,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "blog-listing",
+    "viewport": "tablet-1024",
+    "width": 1024,
+    "documentWidth": 1024,
+    "clientWidth": 1024,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "blog-article",
+    "viewport": "tablet-1024",
+    "width": 1024,
+    "documentWidth": 1024,
+    "clientWidth": 1024,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "login",
+    "viewport": "tablet-1024",
+    "width": 1024,
+    "documentWidth": 1024,
+    "clientWidth": 1024,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "register",
+    "viewport": "tablet-1024",
+    "width": 1024,
+    "documentWidth": 1024,
+    "clientWidth": 1024,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-users",
+    "viewport": "tablet-1024",
+    "width": 1024,
+    "documentWidth": 1024,
+    "clientWidth": 1024,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-user-edit",
+    "viewport": "tablet-1024",
+    "width": 1024,
+    "documentWidth": 1024,
+    "clientWidth": 1024,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-products",
+    "viewport": "tablet-1024",
+    "width": 1024,
+    "documentWidth": 1024,
+    "clientWidth": 1024,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-products-page",
+    "viewport": "tablet-1024",
+    "width": 1024,
+    "documentWidth": 1024,
+    "clientWidth": 1024,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-product-edit",
+    "viewport": "tablet-1024",
+    "width": 1024,
+    "documentWidth": 1024,
+    "clientWidth": 1024,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-orders",
+    "viewport": "tablet-1024",
+    "width": 1024,
+    "documentWidth": 1024,
+    "clientWidth": 1024,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "home",
+    "viewport": "desktop-site-980",
+    "width": 980,
+    "documentWidth": 980,
+    "clientWidth": 980,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-listing",
+    "viewport": "desktop-site-980",
+    "width": 980,
+    "documentWidth": 980,
+    "clientWidth": 980,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-listing-page",
+    "viewport": "desktop-site-980",
+    "width": 980,
+    "documentWidth": 980,
+    "clientWidth": 980,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "home-page",
+    "viewport": "desktop-site-980",
+    "width": 980,
+    "documentWidth": 980,
+    "clientWidth": 980,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-details",
+    "viewport": "desktop-site-980",
+    "width": 980,
+    "documentWidth": 980,
+    "clientWidth": 980,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "cart",
+    "viewport": "desktop-site-980",
+    "width": 980,
+    "documentWidth": 980,
+    "clientWidth": 980,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "cart-product",
+    "viewport": "desktop-site-980",
+    "width": 980,
+    "documentWidth": 980,
+    "clientWidth": 980,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "shipping",
+    "viewport": "desktop-site-980",
+    "width": 980,
+    "documentWidth": 980,
+    "clientWidth": 980,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "payment",
+    "viewport": "desktop-site-980",
+    "width": 980,
+    "documentWidth": 980,
+    "clientWidth": 980,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "place-order",
+    "viewport": "desktop-site-980",
+    "width": 980,
+    "documentWidth": 980,
+    "clientWidth": 980,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "profile-order-history",
+    "viewport": "desktop-site-980",
+    "width": 980,
+    "documentWidth": 980,
+    "clientWidth": 980,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "order-details",
+    "viewport": "desktop-site-980",
+    "width": 980,
+    "documentWidth": 980,
+    "clientWidth": 980,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "blog-listing",
+    "viewport": "desktop-site-980",
+    "width": 980,
+    "documentWidth": 980,
+    "clientWidth": 980,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "blog-article",
+    "viewport": "desktop-site-980",
+    "width": 980,
+    "documentWidth": 980,
+    "clientWidth": 980,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "login",
+    "viewport": "desktop-site-980",
+    "width": 980,
+    "documentWidth": 980,
+    "clientWidth": 980,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "register",
+    "viewport": "desktop-site-980",
+    "width": 980,
+    "documentWidth": 980,
+    "clientWidth": 980,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-users",
+    "viewport": "desktop-site-980",
+    "width": 980,
+    "documentWidth": 980,
+    "clientWidth": 980,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-user-edit",
+    "viewport": "desktop-site-980",
+    "width": 980,
+    "documentWidth": 980,
+    "clientWidth": 980,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-products",
+    "viewport": "desktop-site-980",
+    "width": 980,
+    "documentWidth": 980,
+    "clientWidth": 980,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-products-page",
+    "viewport": "desktop-site-980",
+    "width": 980,
+    "documentWidth": 980,
+    "clientWidth": 980,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-product-edit",
+    "viewport": "desktop-site-980",
+    "width": 980,
+    "documentWidth": 980,
+    "clientWidth": 980,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-orders",
+    "viewport": "desktop-site-980",
+    "width": 980,
+    "documentWidth": 980,
+    "clientWidth": 980,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "home",
+    "viewport": "laptop-1280",
+    "width": 1280,
+    "documentWidth": 1280,
+    "clientWidth": 1280,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-listing",
+    "viewport": "laptop-1280",
+    "width": 1280,
+    "documentWidth": 1280,
+    "clientWidth": 1280,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-listing-page",
+    "viewport": "laptop-1280",
+    "width": 1280,
+    "documentWidth": 1280,
+    "clientWidth": 1280,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "home-page",
+    "viewport": "laptop-1280",
+    "width": 1280,
+    "documentWidth": 1280,
+    "clientWidth": 1280,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-details",
+    "viewport": "laptop-1280",
+    "width": 1280,
+    "documentWidth": 1280,
+    "clientWidth": 1280,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "cart",
+    "viewport": "laptop-1280",
+    "width": 1280,
+    "documentWidth": 1280,
+    "clientWidth": 1280,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "cart-product",
+    "viewport": "laptop-1280",
+    "width": 1280,
+    "documentWidth": 1280,
+    "clientWidth": 1280,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "shipping",
+    "viewport": "laptop-1280",
+    "width": 1280,
+    "documentWidth": 1280,
+    "clientWidth": 1280,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "payment",
+    "viewport": "laptop-1280",
+    "width": 1280,
+    "documentWidth": 1280,
+    "clientWidth": 1280,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "place-order",
+    "viewport": "laptop-1280",
+    "width": 1280,
+    "documentWidth": 1280,
+    "clientWidth": 1280,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "profile-order-history",
+    "viewport": "laptop-1280",
+    "width": 1280,
+    "documentWidth": 1280,
+    "clientWidth": 1280,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "order-details",
+    "viewport": "laptop-1280",
+    "width": 1280,
+    "documentWidth": 1280,
+    "clientWidth": 1280,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "blog-listing",
+    "viewport": "laptop-1280",
+    "width": 1280,
+    "documentWidth": 1280,
+    "clientWidth": 1280,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "blog-article",
+    "viewport": "laptop-1280",
+    "width": 1280,
+    "documentWidth": 1280,
+    "clientWidth": 1280,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "login",
+    "viewport": "laptop-1280",
+    "width": 1280,
+    "documentWidth": 1280,
+    "clientWidth": 1280,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "register",
+    "viewport": "laptop-1280",
+    "width": 1280,
+    "documentWidth": 1280,
+    "clientWidth": 1280,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-users",
+    "viewport": "laptop-1280",
+    "width": 1280,
+    "documentWidth": 1280,
+    "clientWidth": 1280,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-user-edit",
+    "viewport": "laptop-1280",
+    "width": 1280,
+    "documentWidth": 1280,
+    "clientWidth": 1280,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-products",
+    "viewport": "laptop-1280",
+    "width": 1280,
+    "documentWidth": 1280,
+    "clientWidth": 1280,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-products-page",
+    "viewport": "laptop-1280",
+    "width": 1280,
+    "documentWidth": 1280,
+    "clientWidth": 1280,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-product-edit",
+    "viewport": "laptop-1280",
+    "width": 1280,
+    "documentWidth": 1280,
+    "clientWidth": 1280,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-orders",
+    "viewport": "laptop-1280",
+    "width": 1280,
+    "documentWidth": 1280,
+    "clientWidth": 1280,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "home",
+    "viewport": "desktop-1440",
+    "width": 1440,
+    "documentWidth": 1440,
+    "clientWidth": 1440,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-listing",
+    "viewport": "desktop-1440",
+    "width": 1440,
+    "documentWidth": 1440,
+    "clientWidth": 1440,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-listing-page",
+    "viewport": "desktop-1440",
+    "width": 1440,
+    "documentWidth": 1440,
+    "clientWidth": 1440,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "home-page",
+    "viewport": "desktop-1440",
+    "width": 1440,
+    "documentWidth": 1440,
+    "clientWidth": 1440,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-details",
+    "viewport": "desktop-1440",
+    "width": 1440,
+    "documentWidth": 1440,
+    "clientWidth": 1440,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "cart",
+    "viewport": "desktop-1440",
+    "width": 1440,
+    "documentWidth": 1440,
+    "clientWidth": 1440,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "cart-product",
+    "viewport": "desktop-1440",
+    "width": 1440,
+    "documentWidth": 1440,
+    "clientWidth": 1440,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "shipping",
+    "viewport": "desktop-1440",
+    "width": 1440,
+    "documentWidth": 1440,
+    "clientWidth": 1440,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "payment",
+    "viewport": "desktop-1440",
+    "width": 1440,
+    "documentWidth": 1440,
+    "clientWidth": 1440,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "place-order",
+    "viewport": "desktop-1440",
+    "width": 1440,
+    "documentWidth": 1440,
+    "clientWidth": 1440,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "profile-order-history",
+    "viewport": "desktop-1440",
+    "width": 1440,
+    "documentWidth": 1440,
+    "clientWidth": 1440,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "order-details",
+    "viewport": "desktop-1440",
+    "width": 1440,
+    "documentWidth": 1440,
+    "clientWidth": 1440,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "blog-listing",
+    "viewport": "desktop-1440",
+    "width": 1440,
+    "documentWidth": 1440,
+    "clientWidth": 1440,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "blog-article",
+    "viewport": "desktop-1440",
+    "width": 1440,
+    "documentWidth": 1440,
+    "clientWidth": 1440,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "login",
+    "viewport": "desktop-1440",
+    "width": 1440,
+    "documentWidth": 1440,
+    "clientWidth": 1440,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "register",
+    "viewport": "desktop-1440",
+    "width": 1440,
+    "documentWidth": 1440,
+    "clientWidth": 1440,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-users",
+    "viewport": "desktop-1440",
+    "width": 1440,
+    "documentWidth": 1440,
+    "clientWidth": 1440,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-user-edit",
+    "viewport": "desktop-1440",
+    "width": 1440,
+    "documentWidth": 1440,
+    "clientWidth": 1440,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-products",
+    "viewport": "desktop-1440",
+    "width": 1440,
+    "documentWidth": 1440,
+    "clientWidth": 1440,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-products-page",
+    "viewport": "desktop-1440",
+    "width": 1440,
+    "documentWidth": 1440,
+    "clientWidth": 1440,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-product-edit",
+    "viewport": "desktop-1440",
+    "width": 1440,
+    "documentWidth": 1440,
+    "clientWidth": 1440,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-orders",
+    "viewport": "desktop-1440",
+    "width": 1440,
+    "documentWidth": 1440,
+    "clientWidth": 1440,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "home",
+    "viewport": "wide-1920",
+    "width": 1920,
+    "documentWidth": 1920,
+    "clientWidth": 1920,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-listing",
+    "viewport": "wide-1920",
+    "width": 1920,
+    "documentWidth": 1920,
+    "clientWidth": 1920,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-listing-page",
+    "viewport": "wide-1920",
+    "width": 1920,
+    "documentWidth": 1920,
+    "clientWidth": 1920,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "home-page",
+    "viewport": "wide-1920",
+    "width": 1920,
+    "documentWidth": 1920,
+    "clientWidth": 1920,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "product-details",
+    "viewport": "wide-1920",
+    "width": 1920,
+    "documentWidth": 1920,
+    "clientWidth": 1920,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "cart",
+    "viewport": "wide-1920",
+    "width": 1920,
+    "documentWidth": 1920,
+    "clientWidth": 1920,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "cart-product",
+    "viewport": "wide-1920",
+    "width": 1920,
+    "documentWidth": 1920,
+    "clientWidth": 1920,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "shipping",
+    "viewport": "wide-1920",
+    "width": 1920,
+    "documentWidth": 1920,
+    "clientWidth": 1920,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "payment",
+    "viewport": "wide-1920",
+    "width": 1920,
+    "documentWidth": 1920,
+    "clientWidth": 1920,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "place-order",
+    "viewport": "wide-1920",
+    "width": 1920,
+    "documentWidth": 1920,
+    "clientWidth": 1920,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "profile-order-history",
+    "viewport": "wide-1920",
+    "width": 1920,
+    "documentWidth": 1920,
+    "clientWidth": 1920,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "order-details",
+    "viewport": "wide-1920",
+    "width": 1920,
+    "documentWidth": 1920,
+    "clientWidth": 1920,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "blog-listing",
+    "viewport": "wide-1920",
+    "width": 1920,
+    "documentWidth": 1920,
+    "clientWidth": 1920,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "blog-article",
+    "viewport": "wide-1920",
+    "width": 1920,
+    "documentWidth": 1920,
+    "clientWidth": 1920,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "login",
+    "viewport": "wide-1920",
+    "width": 1920,
+    "documentWidth": 1920,
+    "clientWidth": 1920,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "register",
+    "viewport": "wide-1920",
+    "width": 1920,
+    "documentWidth": 1920,
+    "clientWidth": 1920,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-users",
+    "viewport": "wide-1920",
+    "width": 1920,
+    "documentWidth": 1920,
+    "clientWidth": 1920,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-user-edit",
+    "viewport": "wide-1920",
+    "width": 1920,
+    "documentWidth": 1920,
+    "clientWidth": 1920,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-products",
+    "viewport": "wide-1920",
+    "width": 1920,
+    "documentWidth": 1920,
+    "clientWidth": 1920,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-products-page",
+    "viewport": "wide-1920",
+    "width": 1920,
+    "documentWidth": 1920,
+    "clientWidth": 1920,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "seller-product-edit",
+    "viewport": "wide-1920",
+    "width": 1920,
+    "documentWidth": 1920,
+    "clientWidth": 1920,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  },
+  {
+    "route": "admin-orders",
+    "viewport": "wide-1920",
+    "width": 1920,
+    "documentWidth": 1920,
+    "clientWidth": 1920,
+    "headerVisible": true,
+    "visibleBrokenImages": []
+  }
+]

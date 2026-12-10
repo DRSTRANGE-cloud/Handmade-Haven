@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Route } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { LinkContainer } from 'react-router-bootstrap';
@@ -9,6 +9,9 @@ import logo from '../assets/images/logo.png';
 
 const Header = () => {
   const dispatch = useDispatch();
+  const [expanded, setExpanded] = useState(false);
+  const headerRef = useRef(null);
+  const toggleRef = useRef(null);
 
   const userLogin = useSelector((state) => state.userLogin);
   const { userInfo } = userLogin;
@@ -17,9 +20,63 @@ const Header = () => {
     dispatch(logout());
   };
 
+  useEffect(() => {
+    if (!expanded) return undefined;
+
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') {
+        setExpanded(false);
+        toggleRef.current?.focus();
+      }
+    };
+    const closeOnOutsideClick = (event) => {
+      if (headerRef.current && !headerRef.current.contains(event.target)) {
+        setExpanded(false);
+      }
+    };
+
+    document.addEventListener('keydown', closeOnEscape);
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+    };
+  }, [expanded]);
+
+  useEffect(() => {
+    if (!toggleRef.current) return;
+    toggleRef.current.setAttribute('aria-expanded', String(expanded));
+    toggleRef.current.setAttribute(
+      'aria-label',
+      expanded ? 'Close navigation menu' : 'Open navigation menu'
+    );
+  }, [expanded]);
+
+  useEffect(() => {
+    const desktopViewport = window.matchMedia('(min-width: 1200px)');
+    const closeForDesktop = (event) => {
+      if (event.matches) setExpanded(false);
+    };
+
+    if (desktopViewport.addEventListener) {
+      desktopViewport.addEventListener('change', closeForDesktop);
+      return () => desktopViewport.removeEventListener('change', closeForDesktop);
+    }
+
+    desktopViewport.addListener(closeForDesktop);
+    return () => desktopViewport.removeListener(closeForDesktop);
+  }, []);
+
   return (
-    <header>
-      <Navbar className="nav-bar" expand="lg" collapseOnSelect>
+    <header ref={headerRef}>
+      <Navbar
+        className="nav-bar"
+        expand="xl"
+        expanded={expanded}
+        onToggle={setExpanded}
+        onSelect={() => setExpanded(false)}
+        collapseOnSelect
+      >
         <Container className="header-shell">
           <LinkContainer to="/">
             <Navbar.Brand>
@@ -34,9 +91,11 @@ const Header = () => {
             </Navbar.Brand>
           </LinkContainer>
           <Navbar.Toggle
+            ref={toggleRef}
             className="nav-toggle"
             color="white"
             aria-controls="basic-navbar-nav"
+            aria-label={expanded ? 'Close navigation menu' : 'Open navigation menu'}
           />
           <Navbar.Collapse className="header-collapse flex-gap" id="basic-navbar-nav">
             <Route render={({ history }) => <SearchBox history={history} />} />
