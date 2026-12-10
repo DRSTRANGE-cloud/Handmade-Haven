@@ -1,9 +1,11 @@
 import express from 'express';
 import nodemailer from 'nodemailer';
+import { contactLimiter } from '../middleware/rateLimiters.js'
+import { track } from '../utils/sentinel.js'
 
 const router = express.Router();
 
-router.post('/', async (req, res) => {
+router.post('/', contactLimiter, async (req, res) => {
   const { name, email, subject, message } = req.body;
 
   try {
@@ -28,6 +30,7 @@ ${message}
       `,
     });
 
+    track('CONTACT_SUBMITTED', req)
     res.status(200).json({ message: 'Email sent successfully' });
   } catch (error) {
     console.error(error);

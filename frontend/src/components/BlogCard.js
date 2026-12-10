@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import formatDate from '../utils/formatDate';
 import ReactMarkdown from 'react-markdown';
+import LoadingImage from './LoadingImage';
 
 const BlogCard = ({ blog }) => {
   const { slug, title, image, description, category, date } = blog;
@@ -25,7 +26,7 @@ const BlogCard = ({ blog }) => {
           </div>
         </article>
 
-        <img src={image.fields.file.url} alt={title} />
+        <LoadingImage src={image.fields.file.url} alt={title} aspectRatio="4 / 3" wrapperClassName="blog-image" />
       </Link>
 
       <hr />

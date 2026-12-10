@@ -1,12 +1,12 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getImageUrl } from '../utils/imageHelper'
+import LoadingImage from '../components/LoadingImage'
 import { useDispatch, useSelector } from 'react-redux';
 import {
   Row,
   Col,
   ListGroup,
-  Image,
   Form,
   Button,
   Card,
@@ -54,7 +54,7 @@ const CartScreen = ({ match, location, history }) => {
                 <ListGroup.Item key={item.product}>
                   <Row className="cart-item-row">
                     <Col xs={4} sm={3} md={2} className="cart-item-media">
-                      <Image src={getImageUrl(item.image)} alt={item.name} fluid rounded />
+                      <LoadingImage src={getImageUrl(item.image)} alt={item.name} aspectRatio="1 / 1" wrapperClassName="cart-item-image" />
                     </Col>
                     <Col xs={8} sm={9} md={3} className="cart-item-name">
                       <Link to={`/product/${item.product}`}>{item.name}</Link>

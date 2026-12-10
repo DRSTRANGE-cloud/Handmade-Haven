@@ -24,6 +24,6 @@ router.route('/:id').get(protect, getOrderById)
 router.route('/:id/pay').put(protect, updateOrderToPaid)
 router
   .route('/:id/deliver')
-  .put(protect, admin_or_seller, updateOrderToDelivered)
+  .put(protect, updateOrderToDelivered)
 
 export default router

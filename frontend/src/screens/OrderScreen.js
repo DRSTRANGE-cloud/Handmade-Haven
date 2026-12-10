@@ -8,6 +8,8 @@ import styled, { keyframes } from 'styled-components'
 import Message from '../components/Message'
 import Loader from '../components/Loader'
 import { getImageUrl } from '../utils/imageHelper'
+import LoadingImage from '../components/LoadingImage'
+import { OrderDetailSkeleton } from '../components/Skeletons'
 import { getOrderDetails, payOrder, deliverOrder } from '../actions/orderActions'
 import { ORDER_PAY_RESET, ORDER_DELIVER_RESET } from '../constants/orderConstants'
 
@@ -115,8 +117,9 @@ const OrderScreen = ({ match, history }) => {
   const successPaymentHandler = result => dispatch(payOrder(orderId, result))
   const deliverHandler        = ()     => dispatch(deliverOrder(order))
 
-  if (loading) return <Loader />
+  if (loading) return <OrderDetailSkeleton />
   if (error)   return <Message variant="danger">{error}</Message>
+  if (!order)  return <Message variant="danger">Order details are unavailable.</Message>
 
   return (
     <PageWrap>
@@ -134,10 +137,17 @@ const OrderScreen = ({ match, history }) => {
           <InfoCard>
             <SectionTitle>🚚 Shipping Details</SectionTitle>
             <InfoGrid>
-              <InfoItem><Label>Name</Label>    <Value>{order.user.name}</Value></InfoItem>
+                <InfoItem>
+                  <Label>Name</Label>
+                  <Value>{order.user?.name || 'Customer details unavailable'}</Value>
+                </InfoItem>
               <InfoItem>
                 <Label>Email</Label>
-                <Value><a href={`mailto:${order.user.email}`}>{order.user.email}</a></Value>
+                  <Value>
+                    {order.user?.email
+                      ? <a href={`mailto:${order.user.email}`}>{order.user.email}</a>
+                      : 'Email unavailable'}
+                  </Value>
               </InfoItem>
               <InfoItem>
                 <Label>Address</Label>
@@ -175,7 +185,7 @@ const OrderScreen = ({ match, history }) => {
               ? <Message>Order is empty</Message>
               : order.orderItems.map((item, i) => (
                 <ItemRow key={i}>
-                  <ItemImg src={getImageUrl(item.image)} alt={item.name} />
+                  <LoadingImage src={getImageUrl(item.image)} alt={item.name} aspectRatio="1 / 1" className="order-item-image" wrapperClassName="order-item-image-frame" />
                   <ItemName>
                     <Link to={`/product/${item.product}`}>{item.name}</Link>
                   </ItemName>
@@ -198,7 +208,7 @@ const OrderScreen = ({ match, history }) => {
                 {loadingPay && <Loader />}
                 {!sdkReady
                   ? <Loader />
-                  : userInfo._id === order.user._id
+                  : userInfo && order.user && userInfo._id === order.user._id
                   ? <PayPalButton amount={order.totalPrice} onSuccess={successPaymentHandler} />
                   : <ActionBtn disabled>Pay with PayPal</ActionBtn>}
               </div>
@@ -359,10 +369,6 @@ const ItemRow   = styled.div`
     flex-wrap: wrap;
     align-items: flex-start;
   }
-`
-const ItemImg   = styled.img`
-  width: 52px; height: 52px; object-fit: cover;
-  border-radius: 10px; border: 1px solid rgba(184,92,56,0.12);
 `
 const ItemName  = styled.div`
   flex: 1; font-size: 0.87rem;

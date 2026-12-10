@@ -1,6 +1,8 @@
 import asyncHandler from 'express-async-handler'
 import mongoose from 'mongoose'
 import Product from '../models/productModel.js'
+import { sameId } from '../utils/access.js'
+import { routePattern, track } from '../utils/sentinel.js'
 
 // @desc    Fetch all products
 // @route   GET /api/products
@@ -85,7 +87,21 @@ const deleteProduct = asyncHandler(async (req, res) => {
   const product = await Product.findById(req.params.id)
 
   if (product) {
+    if (!req.user.isAdmin && !sameId(product.user, req.user._id)) {
+      track('AUTHZ_DENIED', req, {
+        userId: req.user._id,
+        metadata: { guard: 'ownership', route: routePattern(req), method: req.method },
+      })
+      res.status(403)
+      throw new Error('Not authorized to delete this product')
+    }
     await product.remove()
+    if (req.user.isAdmin) {
+      track('ADMIN_ACTION', req, {
+        userId: req.user._id,
+        metadata: { action: 'delete_product', target_id: String(product._id) },
+      })
+    }
     res.json({ message: 'Product removed' })
   } else {
     res.status(404)
@@ -123,6 +139,14 @@ const updateProduct = asyncHandler(async (req, res) => {
   const product = await Product.findById(req.params.id)
 
   if (product) {
+    if (!req.user.isAdmin && !sameId(product.user, req.user._id)) {
+      track('AUTHZ_DENIED', req, {
+        userId: req.user._id,
+        metadata: { guard: 'ownership', route: routePattern(req), method: req.method },
+      })
+      res.status(403)
+      throw new Error('Not authorized to update this product')
+    }
     product.name = name
     product.price = price
     product.description = description
@@ -173,6 +197,10 @@ const createProductReview = asyncHandler(async (req, res) => {
       product.reviews.length
 
     await product.save()
+    track('REVIEW_CREATED', req, {
+      userId: req.user._id,
+      metadata: { product_id: String(product._id), rating: Number(rating) },
+    })
     res.status(201).json({ message: 'Review added' })
   } else {
     res.status(404)
