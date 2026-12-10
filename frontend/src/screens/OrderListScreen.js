@@ -3,7 +3,7 @@ import { LinkContainer } from 'react-router-bootstrap'
 import { Table, Button, Container } from 'react-bootstrap'
 import { useDispatch, useSelector } from 'react-redux'
 import Message from '../components/Message'
-import Loader from '../components/Loader'
+import { OrderListSkeleton } from '../components/Skeletons'
 import { listOrders } from '../actions/orderActions'
 import { Link } from 'react-router-dom'
 
@@ -29,7 +29,7 @@ const OrderListScreen = ({ history }) => {
     <Container>
       <h1>Orders</h1>
       {loading ? (
-        <Loader />
+        <OrderListSkeleton />
       ) : error ? (
         <Message variant="danger">{error}</Message>
       ) : orders.length === 0 ? (

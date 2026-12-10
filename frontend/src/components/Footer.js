@@ -17,11 +17,9 @@ const Wrapper = styled.footer`
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background: var(--clr-black);
+  background:hsl(1, 76%, 26%);
   text-align: center;
-  span {
-    color: var(--clr-primary-6);
-  }
+  
   p {
     color: var(--clr-white);
     margin: 0.1rem;

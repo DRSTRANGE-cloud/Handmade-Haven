@@ -34,6 +34,7 @@ connectDB()
 
 // ✅ CREATE APP ONLY ONCE
 const app = express()
+app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS ?? 0))
 
 // ✅ Middleware
 app.use(cors({

@@ -3,6 +3,7 @@ import { Link, useHistory } from 'react-router-dom';
 import { Card, Button } from 'react-bootstrap';
 import Rating from './Rating';
 import { getImageUrl } from '../utils/imageHelper';
+import LoadingImage from './LoadingImage';
 
 const Product = ({ product }) => {
   const history = useHistory();
@@ -13,10 +14,11 @@ const Product = ({ product }) => {
   return (
     <Card className="my-3 p-3 rounded product_card">
       <Link to={`/product/${product._id}`}>
-       <img
+       <LoadingImage
           className="product_card_img"
           src={getImageUrl(product.image)}
           alt={product.name}
+          aspectRatio="10 / 11"
         />
       </Link>
 

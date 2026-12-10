@@ -1,12 +1,12 @@
 import React, { useEffect } from 'react';
 import { getImageUrl } from '../utils/imageHelper'
+import LoadingImage from '../components/LoadingImage'
 import { Link } from 'react-router-dom';
 import {
   Button,
   Row,
   Col,
   ListGroup,
-  Image,
   Card,
   Container,
 } from 'react-bootstrap';
@@ -97,7 +97,7 @@ const PlaceOrderScreen = ({ history }) => {
                     <ListGroup.Item key={index}>
                       <Row className="place-order-item-row">
                         <Col xs={4} sm={3} md={2} lg={1}>
-                         <Image src={getImageUrl(item.image)} alt={item.name} fluid rounded />
+                         <LoadingImage src={getImageUrl(item.image)} alt={item.name} aspectRatio="1 / 1" wrapperClassName="place-order-item-image" />
                         </Col>
                         <Col xs={8} sm={9} md={6}>
                           <Link to={`/product/${item.product}`}>

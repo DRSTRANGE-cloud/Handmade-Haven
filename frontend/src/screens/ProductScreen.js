@@ -5,7 +5,6 @@ import { getImageUrl } from '../utils/imageHelper'
 import {
   Row,
   Col,
-  Image,
   ListGroup,
   Card,
   Button,
@@ -21,6 +20,8 @@ import {
   createProductReview,
 } from '../actions/productActions'
 import { PRODUCT_CREATE_REVIEW_RESET } from '../constants/productConstants'
+import LoadingImage from '../components/LoadingImage'
+import { ProductDetailSkeleton } from '../components/Skeletons'
 
 const ProductScreen = ({ history, match }) => {
   const [qty, setQty] = useState(1)
@@ -79,7 +80,7 @@ const ProductScreen = ({ history, match }) => {
         Go Back
       </Link>
       {loading ? (
-        <Loader />
+        <ProductDetailSkeleton />
       ) : error ? (
         <Message variant="danger">{error}</Message>
       ) : (
@@ -87,11 +88,13 @@ const ProductScreen = ({ history, match }) => {
           <Meta title={product.name} />
           <Row className="product-screen-layout">
             <Col className="center product-media-col" xs={12} lg={6}>
-              <Image
+              <LoadingImage
                 className="product-screen-image"
                 src={getImageUrl(product.image)}
                 alt={product.name}
-                fluid
+                aspectRatio="1 / 1"
+                loading="eager"
+                fetchPriority="high"
               />
             </Col>
             <Col xs={12} md={7} lg={3} className="product-details-col">
@@ -107,7 +110,8 @@ const ProductScreen = ({ history, match }) => {
                 </ListGroup.Item>
                 <ListGroup.Item>Price: &#8377;{product.price}</ListGroup.Item>
                 <ListGroup.Item>
-                  Description: {product.description}
+                  <span>Description: </span>
+                  <p className="text-justified">{product.description}</p>
                 </ListGroup.Item>
                 <ListGroup.Item>
                   <span className="bold">Brand:</span> {product.brand}
@@ -188,7 +192,7 @@ const ProductScreen = ({ history, match }) => {
                     <strong>{review.name}</strong>
                     <Rating value={review.rating} />
                     <p>{review.createdAt.substring(0, 10)}</p>
-                    <p>{review.comment}</p>
+                    <p className="text-justified">{review.comment}</p>
                   </ListGroup.Item>
                 ))}
                 <ListGroup.Item>

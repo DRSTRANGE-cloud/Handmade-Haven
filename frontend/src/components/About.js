@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import styled, { keyframes } from 'styled-components';
 import aboutImg from '../assets/images/about-img.jpg';
+import LoadingImage from './LoadingImage';
 
 const slideLeft = keyframes`
   from { opacity: 0; transform: translateX(-60px); }
@@ -48,7 +49,7 @@ const About = () => {
       <div className="section-center">
         {/* LEFT — image */}
         <div className="img-wrap slide-left">
-          <img src={aboutImg} alt="Indian artisan crafting handmade products" />
+          <LoadingImage src={aboutImg} alt="Indian artisan crafting handmade products" aspectRatio="19 / 20" />
           <div className="img-accent" />
           <div className="img-badge">
             <span className="badge-number">500+</span>
@@ -63,14 +64,14 @@ const About = () => {
             <div className="underline" />
           </div>
 
-          <p>
+          <p className="text-justified">
             <strong>Handmade Haven</strong> is an E-commerce platform that seeks to
             improve the online market for small-town and rural handicrafts companies.
             By offering a shared platform for the production, marketing, and sale of
             high-quality handicrafts and products, this application seeks to promote
             the Indian handicraft industry globally.
           </p>
-          <p className="secondary-text">
+          <p className="secondary-text text-justified">
             India's artisan legacy is both real and intangible, and when combined
             with its regional distinctiveness, it gives the nation a competitive
             worldwide advantage. With the correct assistance and a conducive business

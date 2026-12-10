@@ -17,7 +17,7 @@ const Services = () => {
             <h3>WHY CHOOSE US?</h3>
             <div className="title-bar"></div>
           </div>
-          <p className="header-desc">
+          <p className="header-desc text-justified">
             We offer a shared platform for the production, marketing, and sale
             of high-quality handicrafts products where we promote the Indian
             handicraft industry globally.
@@ -32,7 +32,7 @@ const Services = () => {
                 <div className="icon-ring"></div>
               </div>
               <h4>{title}</h4>
-              <p>{text}</p>
+              <p className="text-justified">{text}</p>
               <div className="card-bottom-bar"></div>
             </div>
           ))}

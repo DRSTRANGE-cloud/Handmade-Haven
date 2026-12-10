@@ -1,10 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { Container } from 'react-bootstrap';
 import Product from '../components/Product';
 import Message from '../components/Message';
-import Loader from '../components/Loader';
+import { ProductGridSkeleton } from '../components/Skeletons';
 import Paginate from '../components/Paginate';
 import ProductCarousel from '../components/ProductCarousel';
 import Meta from '../components/Meta';
@@ -17,6 +17,11 @@ const HomeScreen = ({ match }) => {
   const keyword = match.params.keyword;
 
   const pageNumber = match.params.pageNumber || 1;
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(max-width: 768px)').matches
+  );
 
   const dispatch = useDispatch();
 
@@ -34,26 +39,46 @@ const HomeScreen = ({ match }) => {
       behavior: 'auto',
     })
   }, [pageNumber])
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return undefined
+    }
+    const mediaQuery = window.matchMedia('(max-width: 768px)')
+    const updateViewport = (event) => setIsMobile(event.matches)
+
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener('change', updateViewport)
+      return () => mediaQuery.removeEventListener('change', updateViewport)
+    }
+
+    mediaQuery.addListener(updateViewport)
+    return () => mediaQuery.removeListener(updateViewport)
+  }, [])
+
   return (
     <>
-      <section className="products-slider section">
-        <Meta />
-        {!keyword ? (
+      <Meta />
+      {!keyword && !isMobile && (
+        <section className="products-slider section">
           <ProductCarousel />
-        ) : (
+        </section>
+      )}
+      {keyword && (
+        <section className="products-slider section">
           <Container>
             <Link to="/" className="btn btn-light">
               Go Back
             </Link>
           </Container>
-        )}
-      </section>
+        </section>
+      )}
 
       <div className="section popular-products">
         <Container>
           <h1>Popular Products</h1>
           {loading ? (
-            <Loader />
+            <ProductGridSkeleton />
           ) : error ? (
             <Message variant="danger">{error}</Message>
           ) : (
