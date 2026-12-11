@@ -12,22 +12,6 @@
 
 ---
 
-## Table of Contents
-
-- [About](#about)
-- [Key Features](#key-features)
-- [Tech Stack](#tech-stack)
-- [Architecture](#architecture)
-- [Getting Started](#getting-started)
-- [Project Structure](#project-structure)
-- [Recent Enhancements](#recent-enhancements)
-- [Roadmap](#roadmap)
-- [Contributing](#contributing)
-- [Author](#author)
-- [License](#license)
-
----
-
 ## About
 
 Handmade Haven gives artisans a digital storefront for their handcrafted products, and gives customers a smooth way to discover, buy and track them.
@@ -39,9 +23,6 @@ Handmade Haven gives artisans a digital storefront for their handcrafted product
 The frontend and backend are deployed independently, so each can be scaled and updated on its own.
 
 **Live site:** https://handmade-haven-live.vercel.app/
-
-<!-- Add 2-3 screenshots here (home page, product page, checkout). Recruiters scan visuals first.
-![Home page](docs/screenshots/home.png) -->
 
 ---
 
