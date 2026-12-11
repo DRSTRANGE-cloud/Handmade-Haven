@@ -96,7 +96,8 @@ const Chatbot = () => {
 
   // Keep the latest message visible.
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    bottomRef.current?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
   }, [messages, loading]);
 
   // Focus input when chat opens and clean up the timeout.
@@ -416,6 +417,11 @@ const FloatBtn = styled.button`
     outline-offset: 4px;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    transition: none;
+  }
+
   @media (max-width: ${MOBILE_BREAKPOINT}) {
     right: 1rem;
     bottom: 1rem;
@@ -492,6 +498,11 @@ const Panel = styled.div`
     0 4px 14px rgba(55, 15, 15, 0.06);
 
   animation: ${slideUp} 0.28s ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    transition: none;
+  }
 
   @media (max-width: ${MOBILE_BREAKPOINT}) {
     right: 0;
@@ -643,6 +654,10 @@ const BubbleRow = styled.div`
 
   flex-direction: ${(p) => (p.user ? "row-reverse" : "row")};
   animation: ${fadeIn} 0.25s ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 `;
 
 const BubbleWrap = styled.div`
@@ -737,6 +752,10 @@ const Dot = styled.span`
   background: ${C.accent};
 
   animation: ${bounce} 1.2s ease infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 
   &:nth-child(2) {
     animation-delay: 0.2s;
@@ -932,13 +951,5 @@ const SendBtn = styled.button`
   &:focus-visible {
     outline: 2px solid ${C.accent};
     outline-offset: 3px;
-  }
-`;
-
-// Respect operating-system motion preferences.
-const MotionPreferences = styled.div`
-  @media (prefers-reduced-motion: reduce) {
-    animation: none !important;
-    transition: none !important;
   }
 `;

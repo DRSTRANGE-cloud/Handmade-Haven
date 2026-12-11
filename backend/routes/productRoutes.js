@@ -4,6 +4,7 @@ import {
   getProducts,
   getSellerProducts,
   getProductById,
+  getRelatedProducts,
   deleteProduct,
   createProduct,
   updateProduct,
@@ -20,6 +21,7 @@ router.route('/').get(getProducts).post(protect, admin_or_seller, createProduct)
 router.route('/seller').get(protect, getSellerProducts)
 router.route('/:id/reviews').post(protect, createProductReview)
 router.get('/top', getTopProducts)
+router.get('/:id/related', getRelatedProducts)
 router
   .route('/:id')
   .get(getProductById)

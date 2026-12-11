@@ -82,6 +82,7 @@ const OrderScreen = ({ match, history }) => {
   const { loading: loadingPay,     success: successPay }     = useSelector(s => s.orderPay)
   const { loading: loadingDeliver, success: successDeliver } = useSelector(s => s.orderDeliver)
   const { userInfo } = useSelector(s => s.userLogin)
+  const sellerView = userInfo?.isAdminSeller && !userInfo?.isAdmin
 
   if (!loading && order) {
     const addDecimals = n => (Math.round(n * 100) / 100).toFixed(2)
@@ -107,12 +108,12 @@ const OrderScreen = ({ match, history }) => {
       dispatch({ type: ORDER_PAY_RESET })
       dispatch({ type: ORDER_DELIVER_RESET })
       dispatch(getOrderDetails(orderId))
-    } else if (!order.isPaid && order.paymentMethod !== 'COD') {
+    } else if (!sellerView && !order.isPaid && order.paymentMethod !== 'COD') {
       if (!window.paypal) addPayPalScript()
       else setSdkReady(true)
     }
     // eslint-disable-next-line
-  }, [dispatch, orderId, successPay, successDeliver, order])
+  }, [dispatch, orderId, successPay, successDeliver, order, sellerView])
 
   const successPaymentHandler = result => dispatch(payOrder(orderId, result))
   const deliverHandler        = ()     => dispatch(deliverOrder(order))
@@ -198,12 +199,12 @@ const OrderScreen = ({ match, history }) => {
         <Col xs={12} lg={4}>
           <SummaryCard>
             <SectionTitle>🧾 Order Summary</SectionTitle>
-            <SummaryRow><span>Items</span>    <span>₹{order.itemsPrice}</span></SummaryRow>
-            <SummaryRow><span>Shipping</span> <span>₹{order.shippingPrice}</span></SummaryRow>
-            <SummaryRow total><span>Total</span><span>₹{order.totalPrice}</span></SummaryRow>
+            <SummaryRow><span>{sellerView ? 'Your items' : 'Items'}</span> <span>₹{order.itemsPrice}</span></SummaryRow>
+            {!sellerView && <SummaryRow><span>Shipping</span> <span>₹{order.shippingPrice}</span></SummaryRow>}
+            <SummaryRow total><span>{sellerView ? 'Your total' : 'Total'}</span><span>₹{sellerView ? order.itemsPrice : order.totalPrice}</span></SummaryRow>
 
             {/* paypal */}
-            {!order.isPaid && order.paymentMethod !== 'COD' && (
+            {!sellerView && !order.isPaid && order.paymentMethod !== 'COD' && (
               <div style={{ marginTop: '1rem' }}>
                 {loadingPay && <Loader />}
                 {!sdkReady

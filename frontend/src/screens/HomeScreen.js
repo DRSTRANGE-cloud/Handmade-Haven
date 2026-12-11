@@ -83,13 +83,17 @@ const HomeScreen = ({ match }) => {
             <Message variant="danger">{error}</Message>
           ) : (
             <>
-              <div className="responsive-product-grid">
-                {products.map((product) => (
-                  <div className="product_cards_container" key={product._id}>
-                    <Product product={product} />
-                  </div>
-                ))}
-              </div>
+              {products.length === 0 ? (
+                <Message>No products found.</Message>
+              ) : (
+                <div className="responsive-product-grid">
+                  {products.map((product) => (
+                    <div className="product_cards_container" key={product._id}>
+                      <Product product={product} />
+                    </div>
+                  ))}
+                </div>
+              )}
               <Paginate
                 pages={pages}
                 page={page}

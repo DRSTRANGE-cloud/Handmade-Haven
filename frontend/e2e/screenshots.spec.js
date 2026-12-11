@@ -26,11 +26,16 @@ test('captures route screenshots and responsive layout metrics using synthetic f
         return (rect.width === 0 || rect.top >= window.innerHeight || (image.complete && image.naturalWidth > 0));
       }), null, { timeout: 10000 }).catch(() => {});
 
+      await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
+
       const layout = await page.evaluate(() => ({
         width: window.innerWidth,
         documentWidth: document.documentElement.scrollWidth,
         clientWidth: document.documentElement.clientWidth,
-        headerVisible: Boolean(document.querySelector('header')?.getBoundingClientRect().height),
+        headerVisible: (() => {
+          const rect = document.querySelector('header')?.getBoundingClientRect();
+          return Boolean(rect && rect.bottom > 0 && rect.top < window.innerHeight);
+        })(),
         visibleBrokenImages: Array.from(document.images).filter((image) => {
           const rect = image.getBoundingClientRect();
           return rect.width > 0 && rect.top < window.innerHeight && (!image.complete || image.naturalWidth === 0);

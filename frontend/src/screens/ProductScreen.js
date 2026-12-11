@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import axios from 'axios'
 import { Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { getImageUrl } from '../utils/imageHelper'
@@ -21,7 +22,8 @@ import {
 } from '../actions/productActions'
 import { PRODUCT_CREATE_REVIEW_RESET } from '../constants/productConstants'
 import LoadingImage from '../components/LoadingImage'
-import { ProductDetailSkeleton } from '../components/Skeletons'
+import { ProductDetailSkeleton, ProductGridSkeleton } from '../components/Skeletons'
+import Product from '../components/Product'
 
 const ProductScreen = ({ history, match }) => {
   const [qty, setQty] = useState(1)
@@ -32,10 +34,32 @@ const ProductScreen = ({ history, match }) => {
 
   const productDetails = useSelector((state) => state.productDetails)
   const { loading, error, product } = productDetails
-  console.log(product)
+  const [relatedProducts, setRelatedProducts] = useState([])
+  const [relatedLoading, setRelatedLoading] = useState(false)
+  const [relatedError, setRelatedError] = useState(false)
 
   const userLogin = useSelector((state) => state.userLogin)
   const { userInfo } = userLogin
+
+  useEffect(() => {
+    let active = true
+    if (!product?._id || product._id !== match.params.id) return undefined
+
+    setRelatedLoading(true)
+    setRelatedError(false)
+    axios.get(`/api/products/${product._id}/related`)
+      .then(({ data }) => {
+        if (active) setRelatedProducts(Array.isArray(data) ? data : [])
+      })
+      .catch(() => {
+        if (active) setRelatedError(true)
+      })
+      .finally(() => {
+        if (active) setRelatedLoading(false)
+      })
+
+    return () => { active = false }
+  }, [product?._id, match.params.id])
 
   const productReviewCreate = useSelector((state) => state.productReviewCreate)
   const {
@@ -58,7 +82,7 @@ const ProductScreen = ({ history, match }) => {
       dispatch(listProductDetails(match.params.id))
       dispatch({ type: PRODUCT_CREATE_REVIEW_RESET })
     }
-  }, [dispatch, match, successProductReview])
+  }, [dispatch, match.params.id, product?._id, successProductReview])
 
   const addToCartHandler = () => {
     history.push(`/cart/${match.params.id}?qty=${qty}`)
@@ -249,6 +273,20 @@ const ProductScreen = ({ history, match }) => {
               </ListGroup>
             </Col>
           </Row>
+          <section className="similar-products-section" aria-labelledby="similar-products-heading">
+            <h2 id="similar-products-heading">Similar Products</h2>
+            {relatedLoading ? (
+              <ProductGridSkeleton count={4} />
+            ) : relatedError ? null : relatedProducts.length > 0 ? (
+              <div className="responsive-product-grid">
+                {relatedProducts.map((relatedProduct) => (
+                  <div className="product_cards_container" key={relatedProduct._id}>
+                    <Product product={relatedProduct} />
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </section>
         </>
       )}
     </Container>

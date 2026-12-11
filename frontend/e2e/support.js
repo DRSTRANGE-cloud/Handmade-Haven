@@ -85,6 +85,10 @@ const order = {
 
 const users = [buyer, seller, admin].map(({ token, ...user }) => user);
 const products = [product, { ...product, _id: 'test-product-2', name: 'Blue Pottery Bowl' }];
+const relatedProducts = [
+  { ...product, _id: 'related-product-1', name: 'Similar Woven Basket', category: product.category },
+  { ...product, _id: 'related-product-2', name: 'Similar Craft Tray', category: product.category },
+];
 const orders = [order];
 
 const article = {
@@ -191,6 +195,9 @@ async function installApiFixtures(page, mutatingRequests = []) {
     if (pathname === '/api/products') {
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ products, page: 1, pages: 1 }) });
     }
+    if (/^\/api\/products\/[^/]+\/related$/.test(pathname)) {
+      return route.fulfill({ contentType: 'application/json', body: JSON.stringify(relatedProducts) });
+    }
     if (/^\/api\/products\/[^/]+$/.test(pathname)) {
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify(product) });
     }
@@ -242,4 +249,4 @@ async function openRoute(page, route) {
   await page.locator(route.ready).first().waitFor({ state: 'visible', timeout: 15000 });
 }
 
-module.exports = { viewports, routes, installApiFixtures, openRoute, setLocalSession };
+module.exports = { viewports, routes, products, installApiFixtures, openRoute, setLocalSession };

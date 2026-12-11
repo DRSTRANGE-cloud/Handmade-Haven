@@ -13,15 +13,27 @@ const orderSchema = mongoose.Schema(
         qty: { type: Number, required: true },
         image: { type: String, required: true },
         price: { type: Number, required: true },
+        product: {
+          type: mongoose.Schema.Types.ObjectId,
+          required: true,
+          ref: 'Product',
+        },
+      },
+    ],
+    sellerFulfillments: [
+      {
         sellerId: {
           type: mongoose.Schema.Types.ObjectId,
           required: true,
           ref: 'User',
         },
-        product: {
-          type: mongoose.Schema.Types.ObjectId,
+        isDelivered: {
+          type: Boolean,
           required: true,
-          ref: 'Product',
+          default: false,
+        },
+        deliveredAt: {
+          type: Date,
         },
       },
     ],

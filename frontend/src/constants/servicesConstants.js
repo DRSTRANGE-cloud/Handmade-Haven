@@ -3,7 +3,6 @@ import {
   GiBigGear,
   GiDiamondHard,
   GiMoneyStack,
-  GiStabbedNote,
 } from 'react-icons/gi';
 
 export const services = [

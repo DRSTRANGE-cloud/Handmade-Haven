@@ -80,6 +80,29 @@ const getProductById = asyncHandler(async (req, res) => {
   }
 })
 
+const getRelatedProducts = asyncHandler(async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    res.status(404)
+    throw new Error('Product not found')
+  }
+
+  const product = await Product.findById(req.params.id).select('_id category')
+  if (!product) {
+    res.status(404)
+    throw new Error('Product not found')
+  }
+
+  const relatedProducts = await Product.find({
+    _id: { $ne: product._id },
+    category: product.category,
+    countInStock: { $gt: 0 },
+  })
+    .sort({ rating: -1, createdAt: -1 })
+    .limit(4)
+
+  res.json(relatedProducts)
+})
+
 // @desc    Delete a product
 // @route   DELETE /api/products/:id
 // @access  Private/Admin
@@ -221,6 +244,7 @@ export {
   getProducts,
   getSellerProducts,
   getProductById,
+  getRelatedProducts,
   deleteProduct,
   createProduct,
   updateProduct,

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Form, Button } from 'react-bootstrap';
 
-const SearchBox = ({ history }) => {
+const SearchBox = ({ history, expanded = false, onSearchSubmit }) => {
   const [keyword, setKeyword] = useState('');
 
   const submitHandler = (e) => {
@@ -11,13 +11,20 @@ const SearchBox = ({ history }) => {
     } else {
       history.push('/');
     }
+    onSearchSubmit?.();
   };
 
   return (
-    <Form onSubmit={submitHandler} className="flex-gap search-box-form">
+    <Form
+      id="mobile-product-search"
+      role="search"
+      onSubmit={submitHandler}
+      className={`flex-gap search-box-form${expanded ? ' mobile-search-open' : ''}`}
+    >
       <Form.Control
         type="text"
         name="q"
+        aria-label="Search products"
         onChange={(e) => setKeyword(e.target.value)}
         placeholder="Search Products..."
         className="search-box-input"

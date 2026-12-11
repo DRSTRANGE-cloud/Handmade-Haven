@@ -12,10 +12,10 @@ const OrderListScreen = ({ history }) => {
 
   const orderList = useSelector((state) => state.orderList)
   const { loading, error, orders } = orderList
-  console.log(orders)
 
   const userLogin = useSelector((state) => state.userLogin)
   const { userInfo } = userLogin
+  const sellerView = userInfo?.isAdminSeller && !userInfo?.isAdmin
 
   useEffect(() => {
     if (userInfo && (userInfo.isAdmin || userInfo.isAdminSeller)) {
@@ -48,7 +48,7 @@ const OrderListScreen = ({ history }) => {
               <th>ID</th>
               <th>USER</th>
               <th>DATE</th>
-              <th>TOTAL</th>
+              <th>{sellerView ? 'YOUR ITEMS' : 'TOTAL'}</th>
               <th>PAID</th>
               <th>DELIVERED</th>
               <th></th>
@@ -60,7 +60,7 @@ const OrderListScreen = ({ history }) => {
                 <td>{order._id}</td>
                 <td>{order.user && order.user.name}</td>
                 <td>{order.createdAt.substring(0, 10)}</td>
-                <td>&#8377;{order.totalPrice}</td>
+                <td>&#8377;{sellerView ? order.itemsPrice : order.totalPrice}</td>
                 <td>
                   {order.isPaid ? (
                     order.paidAt.substring(0, 10)

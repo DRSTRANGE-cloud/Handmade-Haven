@@ -2,11 +2,44 @@ import asyncHandler from "express-async-handler";
 import mongoose from "mongoose";
 import Order from "../models/orderModel.js";
 import Product from "../models/productModel.js"; 
-import { isAdmin, isOrderOwner, ownsOrderItem } from "../utils/access.js";
+import { isAdmin } from "../utils/access.js";
+import {
+  orderForProductsFilter,
+  ordersForProductsFilter,
+  sellerProductsFilter,
+  toSellerOrderView,
+} from "../utils/sellerOrderAccess.js";
 import { routePattern, track } from "../utils/sentinel.js";
+
+const invalidOrderId = (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    res.status(404)
+    throw new Error('Order not found')
+  }
+}
+
+const getSellerProducts = async (sellerId, productIds) => {
+  const products = await Product.find(sellerProductsFilter(sellerId, productIds))
+    .select('_id user')
+  return products
+}
+
+const trackOrderAccessDenied = (req) => {
+  track('AUTHZ_DENIED', req, {
+    userId: req.user._id,
+    metadata: {
+      guard: 'ownership',
+      route: routePattern(req),
+      method: req.method,
+      order_id: String(req.params.id),
+    },
+  })
+}
+
 export const confirmCOD = asyncHandler(async (req, res) => {
   const order = await Order.findById(req.params.id)
   if (!order) {
+    if (!adminActor) trackOrderAccessDenied(req)
     res.status(404)
     throw new Error('Order not found')
   }
@@ -30,39 +63,80 @@ export const confirmCOD = asyncHandler(async (req, res) => {
 // @access  Private/Admin or Seller
 
 export const updateOrderToDelivered = asyncHandler(async (req, res) => {
-  const order = await Order.findById(req.params.id)
+  invalidOrderId(req, res)
+  const adminActor = isAdmin(req.user)
+  let order
+  let sellerProductIds = []
+
+  if (adminActor) {
+    order = await Order.findById(req.params.id)
+  } else if (req.user.isAdminSeller) {
+    const sellerProducts = await getSellerProducts(req.user._id)
+    sellerProductIds = sellerProducts.map((product) => product._id)
+    if (sellerProductIds.length) {
+      order = await Order.findOne(orderForProductsFilter(req.params.id, sellerProductIds))
+    }
+  }
 
   if (!order) {
     res.status(404)
     throw new Error('Order not found')
   }
 
-  if (!isAdmin(req.user) && !ownsOrderItem(order, req.user._id)) {
-    track('AUTHZ_DENIED', req, {
-      userId: req.user._id,
-      metadata: {
-        guard: 'ownership',
-        route: routePattern(req),
-        method: req.method,
-        order_id: String(order._id),
-      },
-    })
-    res.status(403)
-    throw new Error('Not authorized to deliver this order')
-  }
+  if (adminActor) {
+    if (order.paymentMethod === 'COD' && !order.isPaid) {
+      order.isPaid = true
+      order.paidAt = Date.now()
+      order.paymentResult = {
+        id: `COD-${order._id}`,
+        status: 'PAID_ON_DELIVERY',
+        update_time: new Date().toISOString(),
+      }
+    }
 
-  if (order.paymentMethod === 'COD' && !order.isPaid) {
-    order.isPaid = true
-    order.paidAt = Date.now()
-    order.paymentResult = {
-      id: `COD-${order._id}`,
-      status: 'PAID_ON_DELIVERY',
-      update_time: new Date().toISOString(),
+    order.isDelivered = true
+    order.deliveredAt = Date.now()
+  } else {
+    const now = Date.now()
+    const fulfillment = order.sellerFulfillments.find(
+      (item) => String(item.sellerId) === String(req.user._id)
+    )
+
+    if (fulfillment) {
+      fulfillment.isDelivered = true
+      fulfillment.deliveredAt = now
+    } else {
+      order.sellerFulfillments.push({
+        sellerId: req.user._id,
+        isDelivered: true,
+        deliveredAt: now,
+      })
+    }
+
+    const orderedProductIds = [...new Set(order.orderItems.map((item) => String(item.product)))]
+    const orderProducts = await Product.find({ _id: { $in: orderedProductIds } }).select('_id user')
+    const sellerIds = [...new Set(orderProducts.map((product) => String(product.user)))]
+    const allProductsResolved = orderProducts.length === orderedProductIds.length
+    const allSellersDelivered = allProductsResolved && sellerIds.length > 0 && sellerIds.every(
+      (sellerId) => sellerId === String(req.user._id) || order.sellerFulfillments.some(
+        (item) => String(item.sellerId) === sellerId && item.isDelivered
+      )
+    )
+
+    if (allSellersDelivered) {
+      order.isDelivered = true
+      order.deliveredAt = now
+      if (order.paymentMethod === 'COD' && !order.isPaid) {
+        order.isPaid = true
+        order.paidAt = now
+        order.paymentResult = {
+          id: `COD-${order._id}`,
+          status: 'PAID_ON_DELIVERY',
+          update_time: new Date(now).toISOString(),
+        }
+      }
     }
   }
-
-  order.isDelivered = true
-  order.deliveredAt = Date.now()
 
   const updatedOrder = await order.save()
 
@@ -74,7 +148,11 @@ export const updateOrderToDelivered = asyncHandler(async (req, res) => {
       actor_role: req.user.isAdminSeller ? 'seller' : 'admin',
     },
   })
-  res.json(updatedOrder)
+  if (adminActor) {
+    res.json(updatedOrder)
+  } else {
+    res.json(toSellerOrderView(updatedOrder, sellerProductIds, req.user._id))
+  }
 })
 
 const addOrderItems = asyncHandler(async (req, res) => {
@@ -89,12 +167,17 @@ const addOrderItems = asyncHandler(async (req, res) => {
 
   let itemsTotalServer = 0
 
-  if (orderItems && orderItems.length === 0) {
+  if (!Array.isArray(orderItems) || orderItems.length === 0) {
     res.status(400);
     throw new Error("No order items");
     return;
   } else {
+    const safeOrderItems = []
     for (const item of orderItems) {
+      if (!mongoose.Types.ObjectId.isValid(item.product)) {
+        res.status(400)
+        throw new Error('Invalid product in order')
+      }
       const product = await Product.findById(item.product);
       if (product) {
         if (product.countInStock < item.qty) {
@@ -104,6 +187,10 @@ const addOrderItems = asyncHandler(async (req, res) => {
         product.countInStock -= item.qty;
         await product.save();
         itemsTotalServer += product.price * item.qty
+        safeOrderItems.push({ ...item, product: product._id })
+      } else {
+        res.status(404)
+        throw new Error('Product not found')
       }
     }
 
@@ -115,7 +202,7 @@ const addOrderItems = asyncHandler(async (req, res) => {
       )
 
     const order = new Order({
-      orderItems,
+      orderItems: safeOrderItems,
       user: req.user._id,
       shippingAddress,
       paymentMethod,
@@ -142,49 +229,38 @@ const addOrderItems = asyncHandler(async (req, res) => {
 });
 
 const getOrderById = asyncHandler(async (req, res) => {
-  const order = await Order.findById(req.params.id).populate(
-    "user",
-    "name email"
-  );
+  invalidOrderId(req, res)
 
-  if (order) {
-    if (!isAdmin(req.user) && !isOrderOwner(order, req.user._id) && !ownsOrderItem(order, req.user._id)) {
-      track('AUTHZ_DENIED', req, {
-        userId: req.user._id,
-        metadata: {
-          guard: 'ownership',
-          route: routePattern(req),
-          method: req.method,
-          order_id: String(order._id),
-        },
-      })
-      res.status(403)
-      throw new Error('Not authorized to view this order')
+  if (isAdmin(req.user)) {
+    const order = await Order.findById(req.params.id).populate('user', 'name email')
+    if (order) return res.json(order)
+  } else if (req.user.isAdminSeller) {
+    const sellerProducts = await getSellerProducts(req.user._id)
+    const sellerProductIds = sellerProducts.map((product) => product._id)
+    if (sellerProductIds.length) {
+      const order = await Order.findOne(
+        orderForProductsFilter(req.params.id, sellerProductIds)
+      ).populate('user', 'name')
+      if (order) return res.json(toSellerOrderView(order, sellerProductIds, req.user._id))
     }
-    res.json(order);
   } else {
-    res.status(404);
-    throw new Error("Order not found");
+    const order = await Order.findOne({ _id: req.params.id, user: req.user._id })
+      .populate('user', 'name email')
+    if (order) return res.json(order)
   }
+
+  res.status(404)
+  if (!isAdmin(req.user)) trackOrderAccessDenied(req)
+  throw new Error('Order not found')
 });
 
 const updateOrderToPaid = asyncHandler(async (req, res) => {
-  const order = await Order.findById(req.params.id);
+  invalidOrderId(req, res)
+  const order = isAdmin(req.user)
+    ? await Order.findById(req.params.id)
+    : await Order.findOne({ _id: req.params.id, user: req.user._id })
 
   if (order) {
-    if (!isAdmin(req.user) && !isOrderOwner(order, req.user._id)) {
-      track('AUTHZ_DENIED', req, {
-        userId: req.user._id,
-        metadata: {
-          guard: 'ownership',
-          route: routePattern(req),
-          method: req.method,
-          order_id: String(order._id),
-        },
-      })
-      res.status(403)
-      throw new Error('Not authorized to pay this order')
-    }
     order.isPaid = true;
     order.paidAt = Date.now();
     order.paymentResult = {
@@ -204,6 +280,7 @@ const updateOrderToPaid = asyncHandler(async (req, res) => {
     })
     res.json(updatedOrder);
   } else {
+    if (!isAdmin(req.user)) trackOrderAccessDenied(req)
     res.status(404);
     throw new Error("Order not found");
   }
@@ -217,23 +294,22 @@ const getMyOrders = asyncHandler(async (req, res) => {
 });
 
 const getOrders = asyncHandler(async (req, res) => {
-  let orders;
-  if (req.user.isAdminSeller) {
+  let orders
+  if (isAdmin(req.user)) {
     orders = await Order.find({})
-      .sort({ createdAt: "desc" })
-      .populate("user", "id name");
-    orders = orders.filter((order) => {
-      const orderItems = order.orderItems.filter((product) => {
-        return mongoose.Types.ObjectId(req.user.id).equals(product.sellerId);
-      });
-
-      order.orderItems = orderItems;
-      return orderItems.length > 0;
-    });
+      .sort({ createdAt: 'desc' })
+      .populate('user', 'id name')
   } else {
-    orders = await Order.find({})
-      .sort({ createdAt: "desc" })
-      .populate("user", "id name");
+    const sellerProducts = await getSellerProducts(req.user._id)
+    const sellerProductIds = sellerProducts.map((product) => product._id)
+    if (!sellerProductIds.length) return res.json([])
+
+    orders = await Order.find(ordersForProductsFilter(sellerProductIds))
+      .sort({ createdAt: 'desc' })
+      .populate('user', 'name')
+    orders = orders.map((order) =>
+      toSellerOrderView(order, sellerProductIds, req.user._id)
+    )
   }
   if (req.user.isAdmin) {
     track('DATA_EXPORT', req, {

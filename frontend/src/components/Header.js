@@ -10,8 +10,10 @@ import logo from '../assets/images/logo.png';
 const Header = () => {
   const dispatch = useDispatch();
   const [expanded, setExpanded] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const headerRef = useRef(null);
   const toggleRef = useRef(null);
+  const searchToggleRef = useRef(null);
 
   const userLogin = useSelector((state) => state.userLogin);
   const { userInfo } = userLogin;
@@ -21,17 +23,20 @@ const Header = () => {
   };
 
   useEffect(() => {
-    if (!expanded) return undefined;
+    if (!expanded && !searchOpen) return undefined;
 
     const closeOnEscape = (event) => {
       if (event.key === 'Escape') {
         setExpanded(false);
-        toggleRef.current?.focus();
+        setSearchOpen(false);
+        if (searchOpen && !expanded) searchToggleRef.current?.focus();
+        else toggleRef.current?.focus();
       }
     };
     const closeOnOutsideClick = (event) => {
       if (headerRef.current && !headerRef.current.contains(event.target)) {
         setExpanded(false);
+        setSearchOpen(false);
       }
     };
 
@@ -41,7 +46,7 @@ const Header = () => {
       document.removeEventListener('keydown', closeOnEscape);
       document.removeEventListener('pointerdown', closeOnOutsideClick);
     };
-  }, [expanded]);
+  }, [expanded, searchOpen]);
 
   useEffect(() => {
     if (!toggleRef.current) return;
@@ -55,7 +60,10 @@ const Header = () => {
   useEffect(() => {
     const desktopViewport = window.matchMedia('(min-width: 1200px)');
     const closeForDesktop = (event) => {
-      if (event.matches) setExpanded(false);
+      if (event.matches) {
+        setExpanded(false);
+        setSearchOpen(false);
+      }
     };
 
     if (desktopViewport.addEventListener) {
@@ -74,7 +82,10 @@ const Header = () => {
         expand="xl"
         expanded={expanded}
         onToggle={setExpanded}
-        onSelect={() => setExpanded(false)}
+        onSelect={() => {
+          setExpanded(false);
+          setSearchOpen(false);
+        }}
         collapseOnSelect
       >
         <Container className="header-shell">
@@ -90,6 +101,28 @@ const Header = () => {
               <span className="header-brand-text">Handmade Haven</span>
             </Navbar.Brand>
           </LinkContainer>
+          <Route
+            render={({ history }) => (
+              <>
+                <button
+                  ref={searchToggleRef}
+                  type="button"
+                  className="header-search-toggle"
+                  aria-label={searchOpen ? 'Close product search' : 'Open product search'}
+                  aria-expanded={searchOpen}
+                  aria-controls="mobile-product-search"
+                  onClick={() => setSearchOpen((value) => !value)}
+                >
+                  <i className="fas fa-search" aria-hidden="true" />
+                </button>
+                <SearchBox
+                  history={history}
+                  expanded={searchOpen}
+                  onSearchSubmit={() => setSearchOpen(false)}
+                />
+              </>
+            )}
+          />
           <Navbar.Toggle
             ref={toggleRef}
             className="nav-toggle"
@@ -98,7 +131,6 @@ const Header = () => {
             aria-label={expanded ? 'Close navigation menu' : 'Open navigation menu'}
           />
           <Navbar.Collapse className="header-collapse flex-gap" id="basic-navbar-nav">
-            <Route render={({ history }) => <SearchBox history={history} />} />
             <Nav className="ml-auto header-nav-links">
               <LinkContainer to="/blog">
                 <Nav.Link>

@@ -36,9 +36,9 @@ const product = {
   countInStock: 4,
 }
 
-const makeStore = () => {
+const makeStore = (products = [product]) => {
   const state = {
-    productList: { loading: false, error: null, products: [product], page: 1, pages: 1 },
+    productList: { loading: false, error: null, products, page: 1, pages: 1 },
   }
   return createStore((current = state) => current, state)
 }
@@ -54,8 +54,8 @@ const configureViewport = (matches) => {
   return mediaQuery
 }
 
-const renderHome = () => render(
-  <Provider store={makeStore()}>
+const renderHome = (products) => render(
+  <Provider store={makeStore(products)}>
     <MemoryRouter>
       <HomeScreen match={{ params: {} }} />
     </MemoryRouter>
@@ -98,5 +98,13 @@ describe('HomeScreen product discovery', () => {
     act(() => onChange({ matches: true }))
     expect(container.querySelector('[data-testid="featured-carousel"]')).toBeNull()
     expect(container.querySelector('a[href="/product/product-1"]')).not.toBeNull()
+  })
+
+  test('shows an explicit empty state when search returns no products', () => {
+    configureViewport(true)
+    const { container } = renderHome([])
+
+    expect(container.textContent).toContain('No products found.')
+    expect(container.querySelector('.product_card')).toBeNull()
   })
 })

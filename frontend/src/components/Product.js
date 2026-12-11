@@ -16,9 +16,10 @@ const Product = ({ product }) => {
       <Link to={`/product/${product._id}`}>
        <LoadingImage
           className="product_card_img"
+          wrapperClassName="product-image-container"
           src={getImageUrl(product.image)}
           alt={product.name}
-          aspectRatio="10 / 11"
+          aspectRatio="4 / 3"
         />
       </Link>
 

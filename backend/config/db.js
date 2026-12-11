@@ -25,7 +25,11 @@ const connectDB = async () => {
     const mongoUri = process.env.MONGODB_URI || process.env.MONGO_URI;
 
     if (!mongoUri) {
-      throw new Error('MongoDB connection string is missing from environment variables.');
+      throw new Error('MongoDB connection string is missing from environment variables.')
+    }
+
+    if (!/^mongodb(?:\+srv)?:\/\//i.test(mongoUri)) {
+      throw new Error('MongoDB connection string format is invalid; verify the Atlas Drivers URI.')
     }
 
     // Configure DNS before connecting
@@ -40,7 +44,11 @@ const connectDB = async () => {
 
     console.log(`MongoDB Connected: ${conn.connection.host}`.cyan.underline);
   } catch (error) {
-    console.error(`MongoDB Connection Error: ${error.message}`.red.bold);
+    console.error(
+      `MongoDB connection failed (${error.name || 'Error'}); configured: ${Boolean(
+        process.env.MONGODB_URI || process.env.MONGO_URI
+      )}`.red.bold
+    )
     process.exit(1);
   }
 };
