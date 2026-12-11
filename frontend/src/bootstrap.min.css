@@ -4050,7 +4050,7 @@ input[type="button"].btn-block {
 .dropdown-item:active {
     color: #fff;
     text-decoration: none;
-    background-color: #1a1a1a
+    background-color: #f1f5f8;
 }
 
 .dropdown-item.disabled,
