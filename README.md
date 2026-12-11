@@ -209,15 +209,6 @@ CHAT_API_KEY=your_chat_api_key
 EMAIL_USER=your_email@gmail.com
 EMAIL_PASS=your_google_app_password
 
-SENTINEL_ENABLED=false
-SENTINEL_API_URL=your_sentinel_api_url
-SENTINEL_APP_ID=your_sentinel_app_id
-SENTINEL_API_KEY=your_sentinel_api_key
-SENTINEL_ID_SECRET=your_sentinel_id_secret
-TRUST_PROXY_HOPS=0
-LOGIN_RATE_LIMIT_MAX=10
-```
-
 ---
 
 ## Run Backend
