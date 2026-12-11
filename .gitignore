@@ -1,3 +1,6 @@
 node_modules
 .env
 .env.*
+frontend/e2e/artifacts/
+frontend/playwright-report/
+frontend/test-results/
