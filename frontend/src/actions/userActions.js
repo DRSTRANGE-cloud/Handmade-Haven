@@ -63,6 +63,13 @@ export const login = (email, password) => async (dispatch) => {
 }
 
 export const logout = () => (dispatch) => {
+  let token
+  try { token = JSON.parse(localStorage.getItem('userInfo') || 'null')?.token } catch {}
+  if (token) {
+    void axios.post('/api/users/logout', null, {
+      headers: { Authorization: `Bearer ${token}` },
+    }).catch(() => {})
+  }
   localStorage.removeItem('userInfo')
   localStorage.removeItem('cartItems')
   localStorage.removeItem('shippingAddress')

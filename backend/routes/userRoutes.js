@@ -1,4 +1,6 @@
 import express from 'express'
+import jwt from 'jsonwebtoken'
+import { track } from '../utils/sentinel.js'
 const router = express.Router()
 import {
   authUser,
@@ -15,6 +17,19 @@ import { loginLimiter } from '../middleware/rateLimiters.js'
 
 router.route('/').post(registerUser).get(protect, admin, getUsers)
 router.post('/login', loginLimiter, authUser)
+router.post('/logout', (req, res) => {
+  const authorization = req.headers.authorization
+  const token = typeof authorization === 'string' && authorization.startsWith('Bearer ')
+    ? authorization.slice(7)
+    : null
+  if (token) {
+    try {
+      const decoded = jwt.verify(token, process.env.JWT_SECRET)
+      track('LOGOUT', req, { userId: decoded.id })
+    } catch {}
+  }
+  res.status(200).json({ message: 'Logged out' })
+})
 router
   .route('/profile')
   .get(protect, getUserProfile)

@@ -174,6 +174,11 @@ test('CONTACT_SUBMITTED payload matches the contract', async () => {
   assert.deepEqual((await capture('CONTACT_SUBMITTED', { email: 'drop' })).metadata, {})
 })
 
+test('LOGOUT payload matches the contract', async () => {
+  setConfig()
+  assert.deepEqual((await capture('LOGOUT', { ignored: 'drop' })).metadata, {})
+})
+
 test('does nothing when disabled', async () => {
   setConfig('false')
   const originalFetch = globalThis.fetch

@@ -2,6 +2,7 @@ import { createHmac } from 'crypto'
 
 const metadataAllowlist = {
   LOGIN_SUCCESS: ['role'],
+  LOGOUT: [],
   LOGIN_FAILED: ['reason'],
   REGISTER: [],
   PROFILE_UPDATE: ['changed_fields'],
