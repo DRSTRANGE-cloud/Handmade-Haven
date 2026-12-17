@@ -20,12 +20,12 @@ router.post('/login', loginLimiter, authUser)
 router.post('/logout', (req, res) => {
   const authorization = req.headers.authorization
   const token = typeof authorization === 'string' && authorization.startsWith('Bearer ')
-    ? authorization.slice(7)
+    ? authorization.split(' ')[1]
     : null
   if (token) {
     try {
       const decoded = jwt.verify(token, process.env.JWT_SECRET)
-      track('LOGOUT', req, { userId: decoded.id })
+      if (decoded?.id) track('LOGOUT', req, { userId: decoded.id })
     } catch {}
   }
   res.status(200).json({ message: 'Logged out' })

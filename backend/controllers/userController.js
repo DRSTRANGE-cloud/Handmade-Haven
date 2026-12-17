@@ -4,7 +4,7 @@ import User from '../models/userModel.js'
 import { track, unknownEmailId } from '../utils/sentinel.js'
 
 const getRole = (user) =>
-  user.isAdminSeller ? 'seller' : user.isAdmin ? 'admin' : 'buyer'
+  user.isAdmin ? 'admin' : user.isAdminSeller ? 'seller' : 'buyer'
 
 // @desc    Auth user & get token
 // @route   POST /api/users/login

@@ -39,7 +39,7 @@ const trackOrderAccessDenied = (req) => {
 export const confirmCOD = asyncHandler(async (req, res) => {
   const order = await Order.findById(req.params.id)
   if (!order) {
-    if (!adminActor) trackOrderAccessDenied(req)
+    if (!isAdmin(req.user)) trackOrderAccessDenied(req)
     res.status(404)
     throw new Error('Order not found')
   }
@@ -79,6 +79,7 @@ export const updateOrderToDelivered = asyncHandler(async (req, res) => {
   }
 
   if (!order) {
+    if (!adminActor) trackOrderAccessDenied(req)
     res.status(404)
     throw new Error('Order not found')
   }
@@ -145,7 +146,7 @@ export const updateOrderToDelivered = asyncHandler(async (req, res) => {
     metadata: {
       order_id: String(updatedOrder._id),
       payment_method: updatedOrder.paymentMethod,
-      actor_role: req.user.isAdminSeller ? 'seller' : 'admin',
+      actor_role: adminActor ? 'admin' : 'seller',
     },
   })
   if (adminActor) {

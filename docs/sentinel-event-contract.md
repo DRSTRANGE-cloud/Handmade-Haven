@@ -30,6 +30,7 @@ The emitter drops any metadata key not listed here. Why: filtering at the source
 |---|---|---|
 | LOGIN_SUCCESS | login success | role |
 | LOGIN_FAILED | login failure | reason (`bad_password` \| `unknown_user`) |
+| LOGOUT | logout endpoint (valid token only) | none |
 | REGISTER | register | none |
 | PROFILE_UPDATE | profile update | changed_fields (subset of `name`, `email`, `password`; never values) |
 | ORDER_PLACED | order created | order_id, payment_method, items_count, items_total_client, items_total_server, first_order (bool), new_shipping_address (bool) |
@@ -63,7 +64,7 @@ All weights and thresholds live in one config module in Sentinel (`app/risk/rule
 | S8 | DATA_EXPORT (25 when record_count >= 100) | 10 |
 | S9 | ORDER_PLACED where items_total_client differs from items_total_server by more than 0.01 | 40 |
 
-Every other event scores 0 on its own (LOGIN_SUCCESS, REGISTER, PAYMENT_SUCCESS, ORDER_DELIVERED, REVIEW_CREATED, CONTACT_SUBMITTED, a clean ORDER_PLACED). They matter only through windowed rules.
+Every other event scores 0 on its own (LOGIN_SUCCESS, LOGOUT, REGISTER, PAYMENT_SUCCESS, ORDER_DELIVERED, REVIEW_CREATED, CONTACT_SUBMITTED, a clean ORDER_PLACED). They matter only through windowed rules.
 
 **Windowed rules** (evaluated per application when the triggering event arrives). "Anomalous login" means W3 or W4 fired for that user.
 

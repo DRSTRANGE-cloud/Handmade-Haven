@@ -36,9 +36,9 @@ const logFailure = (message) => {
 
 export const unknownEmailId = (email) => {
   try {
-    if (!process.env.SENTINEL_ID_SECRET) return null
+    if (!process.env.SENTINEL_ID_SECRET || typeof email !== 'string' || !email.trim()) return null
     return `unknown:${createHmac('sha256', process.env.SENTINEL_ID_SECRET)
-      .update(String(email).toLowerCase())
+      .update(email.toLowerCase())
       .digest('hex')
       .slice(0, 16)}`
   } catch {

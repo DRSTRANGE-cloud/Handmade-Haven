@@ -223,3 +223,57 @@ test('invalid order identifiers are rejected before a database lookup', async (t
   assert.match(result().error.message, /Order not found/)
 })
 
+test('non-owning seller delivery returns 404 and emits ownership AUTHZ_DENIED', async (t) => {
+  const originalEnv = {
+    SENTINEL_ENABLED: process.env.SENTINEL_ENABLED,
+    SENTINEL_API_URL: process.env.SENTINEL_API_URL,
+    SENTINEL_APP_ID: process.env.SENTINEL_APP_ID,
+    SENTINEL_API_KEY: process.env.SENTINEL_API_KEY,
+    SENTINEL_ID_SECRET: process.env.SENTINEL_ID_SECRET,
+  }
+  process.env.SENTINEL_ENABLED = 'true'
+  process.env.SENTINEL_API_URL = 'https://sentinel.example'
+  process.env.SENTINEL_APP_ID = 'app-test'
+  process.env.SENTINEL_API_KEY = 'key-test'
+  process.env.SENTINEL_ID_SECRET = 'secret-test'
+
+  const emitted = []
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async (_url, options) => {
+    emitted.push(JSON.parse(options.body))
+    return { status: 201 }
+  }
+
+  t.mock.method(Product, 'find', () => productQuery([{ _id: productB, user: sellerB }]))
+  t.mock.method(Order, 'findOne', () => Promise.resolve(null))
+  const { res, next, result } = responseFor()
+
+  try {
+    await updateOrderToDelivered({
+      params: { id: orderId.toString() },
+      method: 'PUT',
+      baseUrl: '/api/orders',
+      route: { path: '/:id/deliver' },
+      ip: '203.0.113.71',
+      get: () => 'test-agent',
+      user: { _id: sellerB, isAdmin: false, isAdminSeller: true },
+    }, res, next)
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    assert.equal(result().status, 404)
+    assert.equal(emitted.length, 1)
+    assert.equal(emitted[0].event_type, 'AUTHZ_DENIED')
+    assert.deepEqual(emitted[0].metadata, {
+      guard: 'ownership',
+      route: '/api/orders/:id/deliver',
+      method: 'PUT',
+      order_id: orderId.toString(),
+    })
+  } finally {
+    globalThis.fetch = originalFetch
+    for (const [k, v] of Object.entries(originalEnv)) {
+      if (v === undefined) delete process.env[k]
+      else process.env[k] = v
+    }
+  }
+})
+

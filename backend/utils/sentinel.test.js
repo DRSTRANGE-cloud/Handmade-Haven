@@ -211,4 +211,91 @@ test('unknown email identifiers are stable HMAC prefixes', () => {
     .update('person@example.com').digest('hex').slice(0, 16)
   assert.equal(unknownEmailId('PERSON@example.com'), `unknown:${expected}`)
   assert.equal(unknownEmailId('PERSON@example.com'), unknownEmailId('person@example.com'))
+  assert.equal(unknownEmailId(undefined), null)
+  assert.equal(unknownEmailId('   '), null)
+})
+
+test('never throws when Sentinel returns 500 or times out', async () => {
+  setConfig()
+  const originalFetch = globalThis.fetch
+  let calls = 0
+  globalThis.fetch = async () => {
+    calls += 1
+    return { status: 500 }
+  }
+  try {
+    assert.doesNotThrow(() => track('CONTACT_SUBMITTED', request))
+    await new Promise((resolve) => setTimeout(resolve, 550))
+    assert.equal(calls, 2)
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
+test('logout route emits LOGOUT only for valid tokens and always returns 200', async () => {
+  setConfig()
+  const originalJwtSecret = process.env.JWT_SECRET
+  process.env.JWT_SECRET = 'test-jwt-secret'
+  const { default: express } = await import('express')
+  const { default: jwt } = await import('jsonwebtoken')
+  const { default: userRoutes } = await import('../routes/userRoutes.js')
+
+  const originalFetch = globalThis.fetch
+  const emitted = []
+  globalThis.fetch = async (url, options) => {
+    if (String(url).startsWith('https://sentinel.example')) {
+      emitted.push(JSON.parse(options.body))
+      return { status: 201 }
+    }
+    return originalFetch(url, options)
+  }
+
+  const app = express()
+  app.use(express.json())
+  app.use('/api/users', userRoutes)
+  const server = await new Promise((resolve) => {
+    const s = app.listen(0, '127.0.0.1', () => resolve(s))
+  })
+  const { port } = server.address()
+  const baseUrl = `http://127.0.0.1:${port}`
+  const validToken = jwt.sign({ id: 'user-123' }, 'test-jwt-secret', { expiresIn: '1h' })
+  const expiredToken = jwt.sign({ id: 'user-123' }, 'test-jwt-secret', { expiresIn: '-1s' })
+
+  try {
+    const validRes = await fetch(`${baseUrl}/api/users/logout`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${validToken}` },
+    })
+    assert.equal(validRes.status, 200)
+    assert.deepEqual(await validRes.json(), { message: 'Logged out' })
+
+    const invalidRes = await fetch(`${baseUrl}/api/users/logout`, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer not-a-jwt' },
+    })
+    assert.equal(invalidRes.status, 200)
+    assert.deepEqual(await invalidRes.json(), { message: 'Logged out' })
+
+    const expiredRes = await fetch(`${baseUrl}/api/users/logout`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${expiredToken}` },
+    })
+    assert.equal(expiredRes.status, 200)
+    assert.deepEqual(await expiredRes.json(), { message: 'Logged out' })
+
+    const missingRes = await fetch(`${baseUrl}/api/users/logout`, { method: 'POST' })
+    assert.equal(missingRes.status, 200)
+    assert.deepEqual(await missingRes.json(), { message: 'Logged out' })
+
+    await new Promise((resolve) => setTimeout(resolve, 25))
+    assert.equal(emitted.length, 1)
+    assert.equal(emitted[0].event_type, 'LOGOUT')
+    assert.equal(emitted[0].user_identifier, 'user-123')
+    assert.deepEqual(emitted[0].metadata, {})
+  } finally {
+    await new Promise((resolve) => server.close(resolve))
+    globalThis.fetch = originalFetch
+    if (originalJwtSecret === undefined) delete process.env.JWT_SECRET
+    else process.env.JWT_SECRET = originalJwtSecret
+  }
 })
