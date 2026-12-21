@@ -199,8 +199,18 @@ const Wrapper = styled.section`
   }
 
   @media (min-width: 1280px) {
-    padding: 0 0 5rem;
-    .section-center { transform: translateY(5rem); }
+    padding: 4.5rem 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .service-card {
+      animation: none;
+      transition: none;
+    }
+    .icon-ring,
+    .card-bottom-bar {
+      transition: none;
+    }
   }
 `;
 

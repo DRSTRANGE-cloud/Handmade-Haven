@@ -94,8 +94,8 @@ const Header = () => {
               <img
                 alt="Handmade Haven"
                 src={logo}
-                width="64"
-                height="64"
+                width="52"
+                height="52"
                 className="d-inline-block align-middle header-brand-logo"
               />
               <span className="header-brand-text">Handmade Haven</span>
@@ -130,17 +130,17 @@ const Header = () => {
             aria-controls="basic-navbar-nav"
             aria-label={expanded ? 'Close navigation menu' : 'Open navigation menu'}
           />
-          <Navbar.Collapse className="header-collapse flex-gap" id="basic-navbar-nav">
+          <Navbar.Collapse className="header-collapse" id="basic-navbar-nav">
             <Nav className="ml-auto header-nav-links">
               <LinkContainer to="/blog">
                 <Nav.Link>
-                  <i className="fas fa-blog"></i> Blog
+                  <i className="fas fa-blog" aria-hidden="true"></i> <span>Blog</span>
                 </Nav.Link>
               </LinkContainer>
 
               <LinkContainer to="/cart">
                 <Nav.Link>
-                  <i className="fas fa-shopping-cart"></i> Cart
+                  <i className="fas fa-shopping-cart" aria-hidden="true"></i> <span>Cart</span>
                 </Nav.Link>
               </LinkContainer>
               {userInfo ? (
@@ -155,7 +155,7 @@ const Header = () => {
               ) : (
                 <LinkContainer to="/login">
                   <Nav.Link>
-                    <i className="fas fa-user"></i> Sign In
+                    <i className="fas fa-user" aria-hidden="true"></i> <span>Sign In</span>
                   </Nav.Link>
                 </LinkContainer>
               )}
@@ -173,7 +173,7 @@ const Header = () => {
                 </NavDropdown>
               )}
               {userInfo && userInfo.isAdminSeller && (
-                <NavDropdown title="Seller" id="adminmenu">
+                <NavDropdown title="Seller" id="sellermenu">
                   <LinkContainer to="/admin/productlist">
                     <NavDropdown.Item>Products</NavDropdown.Item>
                   </LinkContainer>

@@ -13,8 +13,17 @@ import Services from '../components/Services';
 import About from '../components/About';
 import Contact from '../components/Contact';
 
+const safeDecodeKeyword = (value) => {
+  if (!value) return '';
+  try {
+    return decodeURIComponent(value).trim();
+  } catch {
+    return String(value).trim();
+  }
+};
+
 const HomeScreen = ({ match }) => {
-  const keyword = match.params.keyword;
+  const keyword = safeDecodeKeyword(match.params.keyword);
 
   const pageNumber = match.params.pageNumber || 1;
   const [isMobile, setIsMobile] = useState(() =>
@@ -26,7 +35,7 @@ const HomeScreen = ({ match }) => {
   const dispatch = useDispatch();
 
   const productList = useSelector((state) => state.productList);
-  const { loading, error, products, page, pages } = productList;
+  const { loading, error, products = [], page, pages } = productList;
 
   useEffect(() => {
     dispatch(listProducts(keyword, pageNumber));
@@ -37,24 +46,24 @@ const HomeScreen = ({ match }) => {
       top: 0,
       left: 0,
       behavior: 'auto',
-    })
-  }, [pageNumber])
+    });
+  }, [keyword, pageNumber]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      return undefined
+      return undefined;
     }
-    const mediaQuery = window.matchMedia('(max-width: 768px)')
-    const updateViewport = (event) => setIsMobile(event.matches)
+    const mediaQuery = window.matchMedia('(max-width: 768px)');
+    const updateViewport = (event) => setIsMobile(event.matches);
 
     if (mediaQuery.addEventListener) {
-      mediaQuery.addEventListener('change', updateViewport)
-      return () => mediaQuery.removeEventListener('change', updateViewport)
+      mediaQuery.addEventListener('change', updateViewport);
+      return () => mediaQuery.removeEventListener('change', updateViewport);
     }
 
-    mediaQuery.addListener(updateViewport)
-    return () => mediaQuery.removeListener(updateViewport)
-  }, [])
+    mediaQuery.addListener(updateViewport);
+    return () => mediaQuery.removeListener(updateViewport);
+  }, []);
 
   return (
     <>
@@ -65,18 +74,25 @@ const HomeScreen = ({ match }) => {
         </section>
       )}
       {keyword && (
-        <section className="products-slider section">
+        <section className="search-toolbar">
           <Container>
-            <Link to="/" className="btn btn-light">
-              Go Back
-            </Link>
+            <div className="search-toolbar-inner">
+              <Link to="/" className="btn btn-light">
+                &larr; Go Back
+              </Link>
+              {!loading && !error && (
+                <span className="search-result-count">
+                  {products.length} {products.length === 1 ? 'product' : 'products'} shown
+                </span>
+              )}
+            </div>
           </Container>
         </section>
       )}
 
-      <div className="section popular-products">
+      <div className={`section popular-products${keyword ? ' search-results-section' : ''}`}>
         <Container>
-          <h1>Popular Products</h1>
+          <h1>{keyword ? `Search Results for "${keyword}"` : 'Popular Products'}</h1>
           {loading ? (
             <ProductGridSkeleton />
           ) : error ? (
@@ -84,7 +100,18 @@ const HomeScreen = ({ match }) => {
           ) : (
             <>
               {products.length === 0 ? (
-                <Message>No products found.</Message>
+                <Message>
+                  {keyword ? (
+                    <>
+                      No products found for <strong>&ldquo;{keyword}&rdquo;</strong>.{' '}
+                      <Link to="/" className="alert-link">
+                        View all products
+                      </Link>
+                    </>
+                  ) : (
+                    'No products found.'
+                  )}
+                </Message>
               ) : (
                 <div className="responsive-product-grid">
                   {products.map((product) => (
@@ -97,7 +124,7 @@ const HomeScreen = ({ match }) => {
               <Paginate
                 pages={pages}
                 page={page}
-                keyword={keyword ? keyword : ''}
+                keyword={keyword}
               />
             </>
           )}

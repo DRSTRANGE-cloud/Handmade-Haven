@@ -34,12 +34,15 @@ connectDB();
 
 // ✅ CREATE APP ONLY ONCE
 const app = express();
-app.set(
-  "trust proxy",
+const trustProxySetting =
   process.env.TRUST_PROXY_HOPS === "true"
     ? true
-    : Number(process.env.TRUST_PROXY_HOPS ?? 0) || 0,
-);
+    : process.env.TRUST_PROXY_HOPS !== undefined && process.env.TRUST_PROXY_HOPS !== ""
+      ? Math.max(0, Number.parseInt(process.env.TRUST_PROXY_HOPS, 10) || 0)
+      : process.env.RENDER === "true"
+        ? 1
+        : 0;
+app.set("trust proxy", trustProxySetting);
 
 // ✅ Middleware
 app.use(
@@ -73,7 +76,13 @@ app.get("/api/config/paypal", (req, res) =>
 );
 
 // ✅ Static uploads
-app.use("/uploads", express.static(path.join(__dirname, "..", "uploads")));
+app.use(
+  "/uploads",
+  express.static(path.join(__dirname, "..", "uploads"), {
+    maxAge: "7d",
+    etag: true,
+  }),
+);
 
 // ✅ Production
 if (process.env.NODE_ENV === "production") {

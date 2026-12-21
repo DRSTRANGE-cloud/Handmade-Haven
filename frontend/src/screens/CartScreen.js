@@ -18,7 +18,8 @@ import { addToCart, removeFromCart } from '../actions/cartActions';
 const CartScreen = ({ match, location, history }) => {
   const productId = match.params.id;
 
-  const qty = location.search ? Number(location.search.split('=')[1]) : 1;
+  const qtyParam = new URLSearchParams(location.search).get('qty');
+  const qty = Math.max(1, Number.parseInt(qtyParam, 10) || 1);
 
   const dispatch = useDispatch();
 

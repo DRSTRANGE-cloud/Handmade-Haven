@@ -1,4 +1,5 @@
 import { createHmac } from 'crypto'
+import { isIP } from 'net'
 
 const metadataAllowlist = {
   LOGIN_SUCCESS: ['role'],
@@ -27,6 +28,22 @@ const metadataAllowlist = {
 }
 
 const truncateString = (value, length = 200) => value.slice(0, length)
+
+export const normalizeIp = (value) => {
+  if (typeof value !== 'string') return null
+  let candidate = value.trim()
+  if (!candidate) return null
+  if (candidate.startsWith('[') && candidate.includes(']')) {
+    candidate = candidate.slice(1, candidate.indexOf(']'))
+  }
+  const zoneIndex = candidate.indexOf('%')
+  if (zoneIndex !== -1) candidate = candidate.slice(0, zoneIndex)
+  if (candidate.toLowerCase().startsWith('::ffff:')) {
+    const mapped = candidate.slice(7)
+    if (isIP(mapped) === 4) return mapped
+  }
+  return isIP(candidate) ? candidate : null
+}
 
 const logFailure = (message) => {
   try {
@@ -120,7 +137,7 @@ export const track = (eventType, req, { userId, metadata = {} } = {}) => {
       application_id: SENTINEL_APP_ID,
       event_type: eventType,
       user_identifier: userId == null ? null : String(userId),
-      ip_address: req?.ip || null,
+      ip_address: normalizeIp(req?.ip),
       user_agent: truncateString(
         req?.get?.('user-agent') || req?.headers?.['user-agent'] || '',
         256

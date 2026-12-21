@@ -584,8 +584,9 @@ const CloseBtn = styled.button`
   display: grid;
   place-items: center;
 
-  width: 46px;
+  width: 36px;
   height: 36px;
+  flex-shrink: 0;
   padding: 0;
 
   border: 1px solid rgba(255, 255, 255, 0.22);

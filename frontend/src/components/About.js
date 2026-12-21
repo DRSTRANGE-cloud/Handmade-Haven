@@ -28,9 +28,18 @@ const About = () => {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return undefined;
+    }
     const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setVisible(true); },
-      { threshold: 0.15 }
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.05 }
     );
     if (ref.current) observer.observe(ref.current);
     return () => observer.disconnect();
@@ -168,6 +177,17 @@ const Wrapper = styled.section`
     .slide-left  { animation: ${slideLeft}  0.8s ease 0.1s both; }
     .slide-right { animation: ${slideRight} 0.8s ease 0.25s both; }
     .fade-up     { animation: ${fadeUp}     0.7s ease 0.5s both; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide-left,
+    .slide-right,
+    .fade-up,
+    .img-wrap .img-badge {
+      opacity: 1 !important;
+      transform: none !important;
+      animation: none !important;
+    }
   }
 
   /* ── image ── */

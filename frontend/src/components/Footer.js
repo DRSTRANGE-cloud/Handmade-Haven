@@ -12,12 +12,13 @@ const Footer = () => {
 };
 
 const Wrapper = styled.footer`
-  height: 4rem;
+  min-height: 4rem;
+  padding: 0.75rem 1rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background:hsl(1, 76%, 26%);
+  background: var(--clr-primary-2);
   text-align: center;
   
   p {

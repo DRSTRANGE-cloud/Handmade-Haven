@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHmac } from 'crypto'
-import { track, unknownEmailId } from './sentinel.js'
+import { normalizeIp, track, unknownEmailId } from './sentinel.js'
 
 const originalConfig = {
   SENTINEL_ENABLED: process.env.SENTINEL_ENABLED,
@@ -298,4 +298,20 @@ test('logout route emits LOGOUT only for valid tokens and always returns 200', a
     if (originalJwtSecret === undefined) delete process.env.JWT_SECRET
     else process.env.JWT_SECRET = originalJwtSecret
   }
+})
+
+test('normalizeIp handles IPv4, IPv6, loopbacks, mapped IPv4, and rejects malformed values', () => {
+  assert.equal(normalizeIp('203.0.113.5'), '203.0.113.5')
+  assert.equal(normalizeIp('127.0.0.1'), '127.0.0.1')
+  assert.equal(normalizeIp('::1'), '::1')
+  assert.equal(normalizeIp('2001:db8::1'), '2001:db8::1')
+  assert.equal(normalizeIp('::ffff:203.0.113.5'), '203.0.113.5')
+  assert.equal(normalizeIp('::FFFF:198.51.100.7'), '198.51.100.7')
+  assert.equal(normalizeIp('[2001:db8::1]'), '2001:db8::1')
+  assert.equal(normalizeIp('fe80::1%eth0'), 'fe80::1')
+  assert.equal(normalizeIp('  192.0.2.10  '), '192.0.2.10')
+  assert.equal(normalizeIp(''), null)
+  assert.equal(normalizeIp(null), null)
+  assert.equal(normalizeIp('not-an-ip'), null)
+  assert.equal(normalizeIp('999.999.999.999'), null)
 })

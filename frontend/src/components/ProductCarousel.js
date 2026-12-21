@@ -13,10 +13,13 @@ const ProductCarousel = () => {
 
   const productTopRated = useSelector((state) => state.productTopRated);
   const { loading, error, products } = productTopRated;
+  const hasProducts = Boolean(products && products.length > 0);
 
   useEffect(() => {
-    dispatch(listTopProducts());
-  }, [dispatch]);
+    if (!hasProducts) {
+      dispatch(listTopProducts());
+    }
+  }, [dispatch, hasProducts]);
 
   return loading ? (
     <BannerSkeleton />

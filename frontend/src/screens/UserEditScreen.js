@@ -39,6 +39,7 @@ const UserEditScreen = ({ match, history }) => {
         setName(user.name);
         setEmail(user.email);
         setIsAdmin(user.isAdmin);
+        setIsAdminSeller(Boolean(user.isAdminSeller));
       }
     }
   }, [dispatch, history, userId, user, successUpdate]);
@@ -83,7 +84,7 @@ const UserEditScreen = ({ match, history }) => {
               ></Form.Control>
             </Form.Group>
 
-            <Form.Group controlId="isadmin">
+            <Form.Group controlId="isAdminSeller">
               <Form.Check
                 type="checkbox"
                 label="Is Admin Seller"

@@ -40,7 +40,6 @@ const App = () => {
         <Route path="/cart/:id?" component={CartScreen} />
         <Route path="/admin/userlist" component={UserListScreen} />
         <Route path="/admin/user/:id/edit" component={UserEditScreen} />
-        <Chatbot />
         <Route path="/admin/productlist" component={ProductListScreen} exact />
         <Route
           path="/admin/productlist/:pageNumber"
@@ -59,6 +58,7 @@ const App = () => {
         <Route path="/" component={HomeScreen} exact />
         </Suspense>
       </main>
+      <Chatbot />
       <Footer />
     </Router>
   );

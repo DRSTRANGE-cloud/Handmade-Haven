@@ -84,22 +84,24 @@ const OrderScreen = ({ match, history }) => {
   const { userInfo } = useSelector(s => s.userLogin)
   const sellerView = userInfo?.isAdminSeller && !userInfo?.isAdmin
 
-  if (!loading && order) {
-    const addDecimals = n => (Math.round(n * 100) / 100).toFixed(2)
-    order.itemsPrice = addDecimals(
-      order.orderItems.reduce((acc, item) => acc + item.price * item.qty, 0)
-    )
-  }
+  const addDecimals = (n) => (Math.round(n * 100) / 100).toFixed(2)
+  const itemsPrice = !loading && order
+    ? addDecimals(
+        order.orderItems.reduce((acc, item) => acc + item.price * item.qty, 0)
+      )
+    : '0.00'
 
   useEffect(() => {
     if (!userInfo) { history.push('/login'); return }
 
     const addPayPalScript = async () => {
+      if (document.querySelector('script[data-paypal-sdk="true"]')) return
       const { data: clientId } = await axios.get('/api/config/paypal')
       const script = document.createElement('script')
-      script.type  = 'text/javascript'
-      script.src   = `https://www.paypal.com/sdk/js?client-id=${clientId}`
+      script.type = 'text/javascript'
+      script.src = `https://www.paypal.com/sdk/js?client-id=${clientId}`
       script.async = true
+      script.dataset.paypalSdk = 'true'
       script.onload = () => setSdkReady(true)
       document.body.appendChild(script)
     }
@@ -199,9 +201,9 @@ const OrderScreen = ({ match, history }) => {
         <Col xs={12} lg={4}>
           <SummaryCard>
             <SectionTitle>🧾 Order Summary</SectionTitle>
-            <SummaryRow><span>{sellerView ? 'Your items' : 'Items'}</span> <span>₹{order.itemsPrice}</span></SummaryRow>
+            <SummaryRow><span>{sellerView ? 'Your items' : 'Items'}</span> <span>₹{itemsPrice}</span></SummaryRow>
             {!sellerView && <SummaryRow><span>Shipping</span> <span>₹{order.shippingPrice}</span></SummaryRow>}
-            <SummaryRow total><span>{sellerView ? 'Your total' : 'Total'}</span><span>₹{sellerView ? order.itemsPrice : order.totalPrice}</span></SummaryRow>
+            <SummaryRow total><span>{sellerView ? 'Your total' : 'Total'}</span><span>₹{sellerView ? itemsPrice : order.totalPrice}</span></SummaryRow>
 
             {/* paypal */}
             {!sellerView && !order.isPaid && order.paymentMethod !== 'COD' && (
@@ -284,14 +286,20 @@ const ProgressBg   = styled.div`
   }
 `
 const ProgressFill = styled.div`
-  position: absolute; top: 20px; left: calc(-1rem + 20px);
+  position: absolute; top: 20px; left: calc(1rem + 20px);
   height: 3px; border-radius: 2px;
+  max-width: calc(100% - 2rem - 40px);
   background: linear-gradient(90deg, #b85c38, #e8926a);
   animation: ${fillBar} 0.8s ease forwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    width: var(--fill);
+  }
   @media (max-width: 768px) {
     top: 20px;
     left: 19px;
     width: 3px;
+    max-width: none;
     height: var(--fill);
     background: linear-gradient(180deg, #b85c38, #e8926a);
     animation: none;

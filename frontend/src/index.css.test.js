@@ -28,3 +28,9 @@ test('featured carousel uses a stacked layout with a round transparent image fra
   expect(source).toMatch(/\.home-slider-bg \.carousel-indicators\s*\{[^}]*list-style:\s*none;/)
   expect(source).not.toMatch(/\.carousel-caption\s*\{/)
 })
+
+test('product grid uses auto-fill so single search results do not stretch full width', () => {
+  const source = fs.readFileSync(path.resolve(__dirname, 'index.css'), 'utf8')
+  expect(source).toMatch(/\.responsive-product-grid\s*\{[^}]*auto-fill/)
+  expect(source).not.toMatch(/\.responsive-product-grid\s*\{[^}]*auto-fit/)
+})

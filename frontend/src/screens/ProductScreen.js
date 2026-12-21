@@ -72,8 +72,10 @@ const ProductScreen = ({ history, match }) => {
     window.scroll({
       top: 0,
       left: 0,
-      // behavior: 'smooth',
     })
+  }, [match.params.id])
+
+  useEffect(() => {
     if (successProductReview) {
       setRating(0)
       setComment('')
@@ -82,7 +84,7 @@ const ProductScreen = ({ history, match }) => {
       dispatch(listProductDetails(match.params.id))
       dispatch({ type: PRODUCT_CREATE_REVIEW_RESET })
     }
-  }, [dispatch, match.params.id, product?._id, successProductReview])
+  }, [dispatch, match.params.id, product._id, successProductReview])
 
   const addToCartHandler = () => {
     history.push(`/cart/${match.params.id}?qty=${qty}`)
@@ -114,6 +116,7 @@ const ProductScreen = ({ history, match }) => {
             <Col className="center product-media-col" xs={12} lg={6}>
               <LoadingImage
                 className="product-screen-image"
+                wrapperClassName="product-screen-image-frame"
                 src={getImageUrl(product.image)}
                 alt={product.name}
                 aspectRatio="1 / 1"
@@ -209,9 +212,9 @@ const ProductScreen = ({ history, match }) => {
           <Row>
             <Col xs={12} lg={8}>
               <h2>Reviews</h2>
-              {product.reviews.length === 0 && <Message>No Reviews</Message>}
+              {(product.reviews || []).length === 0 && <Message>No Reviews</Message>}
               <ListGroup variant="flush">
-                {product.reviews.map((review) => (
+                {(product.reviews || []).map((review) => (
                   <ListGroup.Item key={review._id}>
                     <strong>{review.name}</strong>
                     <Rating value={review.rating} />
@@ -251,7 +254,7 @@ const ProductScreen = ({ history, match }) => {
                         <Form.Label>Comment</Form.Label>
                         <Form.Control
                           as="textarea"
-                          row="3"
+                          rows={3}
                           value={comment}
                           onChange={(e) => setComment(e.target.value)}
                         ></Form.Control>

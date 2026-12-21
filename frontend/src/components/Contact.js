@@ -45,6 +45,7 @@ const ContactForm = () => {
   });
 
   const [success, setSuccess] = React.useState(false);
+  const [errorMsg, setErrorMsg] = React.useState('');
   const [loading, setLoading] = React.useState(false);
 
   const handleChange = (e) => {
@@ -57,6 +58,8 @@ const ContactForm = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setSuccess(false);
+    setErrorMsg('');
 
     try {
       await axios.post('/api/contact', formData);
@@ -70,6 +73,7 @@ const ContactForm = () => {
       });
     } catch (error) {
       console.error('Error sending message:', error);
+      setErrorMsg('Could not send your message right now. Please try again.');
     }
 
     setLoading(false);
@@ -81,6 +85,11 @@ const ContactForm = () => {
         <h4 className="mb-4">
           {success ? 'Message sent successfully!' : 'send me a message'}
         </h4>
+        {errorMsg && (
+          <div className="alert alert-danger" role="alert">
+            {errorMsg}
+          </div>
+        )}
 
         <article>
           <div className="contact-from-control">
@@ -135,6 +144,7 @@ const SectionCenter = styled.div`
 `;
 
 const ContactInfo = styled.article`
+  width: 100%;
   max-width: 592px;
   margin: 0 auto;
 
@@ -173,6 +183,8 @@ const ContactInfo = styled.article`
 `;
 
 const FormContainer = styled.article`
+  width: 100%;
+
   .form {
     background-color: #f5f5f5;
     padding: 3rem 2rem;
@@ -203,7 +215,7 @@ const FormContainer = styled.article`
       margin-top: 0.25rem;
       width: 100%;
       padding: 0.75rem;
-      border: 1px solid var(--clr-grey);
+      border: 1px solid var(--clr-grey-8);
       outline: 0;
       border-radius: var(--radius);
     }
@@ -211,7 +223,7 @@ const FormContainer = styled.article`
     textarea {
       height: 100px;
       resize: vertical;
-      font-family: var(--bodyFont);
+      font-family: inherit;
     }
   }
 

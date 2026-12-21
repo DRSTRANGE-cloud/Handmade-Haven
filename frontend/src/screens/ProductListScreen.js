@@ -45,14 +45,15 @@ const ProductListScreen = ({ history, match }) => {
 
     if (!userInfo || (!userInfo.isAdmin && !userInfo.isAdminSeller)) {
       history.push('/login');
+      return;
     }
 
     if (successCreate) {
       history.push(`/admin/product/${createdProduct._id}/edit`);
+    } else if (userInfo.isAdminSeller) {
+      dispatch(listSellerProducts('', pageNumber));
     } else {
-      if (userInfo.isAdminSeller) {
-        dispatch(listSellerProducts('', pageNumber));
-      } else dispatch(listProducts('', pageNumber));
+      dispatch(listProducts('', pageNumber));
     }
   }, [
     dispatch,
@@ -78,7 +79,7 @@ const ProductListScreen = ({ history, match }) => {
     <Container>
       <Row className="align-items-center">
         <Col>
-          {userInfo.isAdminSeller ? <h1>My Products</h1> : <h1>Products</h1>}
+          {userInfo?.isAdminSeller ? <h1>My Products</h1> : <h1>Products</h1>}
         </Col>
         <Col className="text-right">
           <Button className="my-3" onClick={createProductHandler}>

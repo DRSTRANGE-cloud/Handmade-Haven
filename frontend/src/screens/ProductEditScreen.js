@@ -20,6 +20,7 @@ const ProductEditScreen = ({ match, history }) => {
   const [countInStock, setCountInStock] = useState(0);
   const [description, setDescription] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
 
   const dispatch = useDispatch();
 
@@ -56,9 +57,11 @@ const ProductEditScreen = ({ match, history }) => {
 
   const uploadFileHandler = async (e) => {
     const file = e.target.files[0];
+    if (!file) return;
     const formData = new FormData();
     formData.append('image', file);
     setUploading(true);
+    setUploadError('');
 
     try {
       const config = {
@@ -71,9 +74,12 @@ const ProductEditScreen = ({ match, history }) => {
       const { data } = await axios.post('/api/upload', formData, config);
 
       setImage(data);
-      setUploading(false);
-    } catch (error) {
-      console.error(error);
+    } catch (err) {
+      console.error(err);
+      setUploadError(
+        err.response?.data?.message || 'Image upload failed. Please try a JPG or PNG file.'
+      );
+    } finally {
       setUploading(false);
     }
   };
@@ -144,6 +150,7 @@ const ProductEditScreen = ({ match, history }) => {
                 onChange={uploadFileHandler}
               ></Form.File>
               {uploading && <Loader />}
+              {uploadError && <Message variant="danger">{uploadError}</Message>}
             </Form.Group>
 
             <Form.Group controlId="brand">

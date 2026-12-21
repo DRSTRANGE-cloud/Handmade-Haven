@@ -4,27 +4,43 @@ import Product from '../models/productModel.js'
 import { sameId } from '../utils/access.js'
 import { routePattern, track } from '../utils/sentinel.js'
 
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+const parsePageNumber = (value) => {
+  const parsed = Number.parseInt(value, 10)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1
+}
+
+const buildSearchFilter = (rawKeyword) => {
+  const trimmed = typeof rawKeyword === 'string' ? rawKeyword.trim() : ''
+  if (!trimmed) return {}
+
+  const pattern = { $regex: escapeRegex(trimmed), $options: 'i' }
+  return {
+    $or: [
+      { name: pattern },
+      { brand: pattern },
+      { category: pattern },
+      { description: pattern },
+    ],
+  }
+}
+
 // @desc    Fetch all products
 // @route   GET /api/products
 // @access  Public
 const getProducts = asyncHandler(async (req, res) => {
   const pageSize = 8
-  const page = Number(req.query.pageNumber) || 1
+  const page = parsePageNumber(req.query.pageNumber)
+  const filter = buildSearchFilter(req.query.keyword)
 
-  const keyword = req.query.keyword
-    ? {
-        name: {
-          $regex: req.query.keyword,
-          $options: 'i',
-        },
-      }
-    : {}
-
-  const count = await Product.countDocuments({ ...keyword })
-  const products = await Product.find({ ...keyword })
-    .sort({ createdAt: 'desc' })
-    .limit(pageSize)
-    .skip(pageSize * (page - 1))
+  const [count, products] = await Promise.all([
+    Product.countDocuments(filter),
+    Product.find(filter)
+      .sort({ createdAt: 'desc' })
+      .limit(pageSize)
+      .skip(pageSize * (page - 1)),
+  ])
 
   res.json({ products, page, pages: Math.ceil(count / pageSize) })
 })
@@ -34,35 +50,20 @@ const getProducts = asyncHandler(async (req, res) => {
 // @access  Private/SellerAdmin
 const getSellerProducts = asyncHandler(async (req, res) => {
   const pageSize = 10
-  const page = Number(req.query.pageNumber) || 1
+  const page = parsePageNumber(req.query.pageNumber)
+  const searchFilter = buildSearchFilter(req.query.keyword)
+  const filter = req.user.isAdmin
+    ? searchFilter
+    : { ...searchFilter, user: req.user._id }
 
-  const keyword = req.query.keyword
-    ? {
-        name: {
-          $regex: req.query.keyword,
-          $options: 'i',
-        },
-      }
-    : {}
-
-  const count = await Product.countDocuments({ ...keyword })
-
-  const isKeywordEmpty = Object.keys(keyword).length === 0
-  let products
-  if (isKeywordEmpty) {
-    products = await Product.find({})
+  const [count, products] = await Promise.all([
+    Product.countDocuments(filter),
+    Product.find(filter)
       .sort({ createdAt: 'desc' })
       .limit(pageSize)
-      .skip(pageSize * (page - 1))
-    products = products.filter((product) => {
-      return mongoose.Types.ObjectId(req.user.id).equals(product.user)
-    })
-  } else {
-    products = await Product.find({ ...keyword })
-      .limit(pageSize)
-      .skip(pageSize * (page - 1))
-  }
-  // console.log(products)
+      .skip(pageSize * (page - 1)),
+  ])
+
   res.json({ products, page, pages: Math.ceil(count / pageSize) })
 })
 
@@ -70,6 +71,11 @@ const getSellerProducts = asyncHandler(async (req, res) => {
 // @route   GET /api/products/:id
 // @access  Public
 const getProductById = asyncHandler(async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    res.status(404)
+    throw new Error('Product not found')
+  }
+
   const product = await Product.findById(req.params.id)
 
   if (product) {

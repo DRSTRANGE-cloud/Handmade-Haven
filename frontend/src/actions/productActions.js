@@ -24,21 +24,32 @@ import {
 } from '../constants/productConstants'
 import { logout } from './userActions'
 
+let latestProductListRequestId = 0
+
 export const listProducts =
   (keyword = '', pageNumber = '') =>
   async (dispatch) => {
+    const requestId = ++latestProductListRequestId
     try {
       dispatch({ type: PRODUCT_LIST_REQUEST })
 
-      const { data } = await axios.get(
-        `/api/products?keyword=${keyword}&pageNumber=${pageNumber}`
-      )
+      const trimmedKeyword = typeof keyword === 'string' ? keyword.trim() : ''
+      const { data } = await axios.get('/api/products', {
+        params: {
+          keyword: trimmedKeyword,
+          pageNumber: pageNumber || 1,
+        },
+      })
+
+      if (requestId !== latestProductListRequestId) return
 
       dispatch({
         type: PRODUCT_LIST_SUCCESS,
         payload: data,
       })
     } catch (error) {
+      if (requestId !== latestProductListRequestId) return
+
       dispatch({
         type: PRODUCT_LIST_FAIL,
         payload:
@@ -52,6 +63,7 @@ export const listProducts =
 export const listSellerProducts =
   (keyword = '', pageNumber = '') =>
   async (dispatch, getState) => {
+    const requestId = ++latestProductListRequestId
     try {
       dispatch({ type: PRODUCT_LIST_REQUEST })
 
@@ -59,22 +71,28 @@ export const listSellerProducts =
         userLogin: { userInfo },
       } = getState()
 
+      const trimmedKeyword = typeof keyword === 'string' ? keyword.trim() : ''
       const config = {
         headers: {
           Authorization: `Bearer ${userInfo.token}`,
         },
+        params: {
+          keyword: trimmedKeyword,
+          pageNumber: pageNumber || 1,
+        },
       }
 
-      const { data } = await axios.get(
-        `/api/products/seller?keyword=${keyword}&pageNumber=${pageNumber}`,
-        config
-      )
+      const { data } = await axios.get('/api/products/seller', config)
+
+      if (requestId !== latestProductListRequestId) return
 
       dispatch({
         type: PRODUCT_LIST_SUCCESS,
         payload: data,
       })
     } catch (error) {
+      if (requestId !== latestProductListRequestId) return
+
       dispatch({
         type: PRODUCT_LIST_FAIL,
         payload:

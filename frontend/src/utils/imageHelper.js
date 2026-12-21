@@ -4,6 +4,9 @@ const BASE_URL = process.env.NODE_ENV === 'production'
 
 export const getImageUrl = (imagePath) => {
   if (!imagePath) return ''
-  const fixedPath = imagePath.replace(/\\/g, '/')
-  return `${BASE_URL}${fixedPath}`
+  const trimmed = String(imagePath).trim()
+  if (/^(https?:|data:|blob:)/i.test(trimmed)) return trimmed
+  const fixedPath = trimmed.replace(/\\/g, '/')
+  const normalizedPath = fixedPath.startsWith('/') ? fixedPath : `/${fixedPath}`
+  return `${BASE_URL}${normalizedPath}`
 }

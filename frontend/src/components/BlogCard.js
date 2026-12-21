@@ -15,9 +15,9 @@ const BlogCard = ({ blog }) => {
       <Link to={`/blog/${slug}`} className="blog">
         <article className="info">
           <h4 className="blog-title">{title}</h4>
-          <p className="blog-description">
+          <div className="blog-description">
             <ReactMarkdown>{finalDescription}</ReactMarkdown>
-          </p>
+          </div>
           <div className="blog-footer">
             <small className="blog-category">{category}</small>
             <p className="blog-date">

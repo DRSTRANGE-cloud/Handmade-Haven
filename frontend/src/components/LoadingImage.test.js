@@ -29,3 +29,14 @@ test('image failures switch to the local fallback and clear the placeholder', ()
   expect(container.querySelector('.loading-image-placeholder')).toBeNull();
   expect(queryByLabelText('product')).toBeNull();
 });
+
+test('changing src resets a previous failure state', () => {
+  const { getByAltText, rerender } = render(
+    <LoadingImage src="/missing.jpg" alt="product" />
+  );
+  fireEvent.error(getByAltText('product'));
+  expect(getByAltText('product').getAttribute('src')).toMatch(/^data:image\/svg\+xml/);
+
+  rerender(<LoadingImage src="/valid.jpg" alt="product" />);
+  expect(getByAltText('product').getAttribute('src')).toBe('/valid.jpg');
+});
