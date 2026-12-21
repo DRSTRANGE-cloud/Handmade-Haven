@@ -7,6 +7,13 @@ import Loader from '../components/Loader';
 import FormContainer from '../components/FormContainer';
 import { login } from '../actions/userActions';
 
+const normalizeRedirect = (search) => {
+  const raw = new URLSearchParams(search).get('redirect');
+  if (!raw) return '/';
+  const normalized = raw.startsWith('/') ? raw : `/${raw}`;
+  return normalized.startsWith('//') ? '/' : normalized;
+};
+
 const LoginScreen = ({ location, history }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -16,11 +23,11 @@ const LoginScreen = ({ location, history }) => {
   const userLogin = useSelector((state) => state.userLogin);
   const { loading, error, userInfo } = userLogin;
 
-  const redirect = location.search ? location.search.split('=')[1] : '/';
+  const redirect = normalizeRedirect(location.search);
 
   useEffect(() => {
     if (userInfo) {
-      history.push(redirect);
+      history.replace(redirect);
     }
   }, [history, userInfo, redirect]);
 
@@ -65,7 +72,7 @@ const LoginScreen = ({ location, history }) => {
           <Col>
             New Customer?{' '}
             <Link
-              to={redirect ? `/register?redirect=${redirect}` : '/register'}
+              to={redirect !== '/' ? `/register?redirect=${encodeURIComponent(redirect)}` : '/register'}
             >
               Register
             </Link>

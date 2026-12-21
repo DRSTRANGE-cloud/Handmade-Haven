@@ -25,7 +25,19 @@ import {
   USER_UPDATE_SUCCESS,
   USER_UPDATE_REQUEST,
 } from '../constants/userConstants'
-import { ORDER_LIST_MY_RESET } from '../constants/orderConstants'
+import {
+  ORDER_LIST_MY_RESET,
+  ORDER_LIST_RESET,
+  ORDER_DETAILS_RESET,
+  ORDER_CREATE_RESET,
+  ORDER_PAY_RESET,
+  ORDER_DELIVER_RESET,
+} from '../constants/orderConstants'
+import {
+  PRODUCT_CREATE_RESET,
+  PRODUCT_UPDATE_RESET,
+  PRODUCT_CREATE_REVIEW_RESET,
+} from '../constants/productConstants'
 
 export const login = (email, password) => async (dispatch) => {
   try {
@@ -45,12 +57,12 @@ export const login = (email, password) => async (dispatch) => {
       config
     )
 
+    localStorage.setItem('userInfo', JSON.stringify(data))
+
     dispatch({
       type: USER_LOGIN_SUCCESS,
       payload: data,
     })
-
-    localStorage.setItem('userInfo', JSON.stringify(data))
   } catch (error) {
     dispatch({
       type: USER_LOGIN_FAIL,
@@ -62,7 +74,7 @@ export const login = (email, password) => async (dispatch) => {
   }
 }
 
-export const logout = () => (dispatch) => {
+export const logout = (history) => (dispatch) => {
   let token
   try { token = JSON.parse(localStorage.getItem('userInfo') || 'null')?.token } catch {}
   if (token) {
@@ -76,9 +88,21 @@ export const logout = () => (dispatch) => {
   localStorage.removeItem('paymentMethod')
   dispatch({ type: USER_LOGOUT })
   dispatch({ type: USER_DETAILS_RESET })
-  dispatch({ type: ORDER_LIST_MY_RESET })
   dispatch({ type: USER_LIST_RESET })
-  document.location.href = '/login'
+  dispatch({ type: ORDER_LIST_MY_RESET })
+  dispatch({ type: ORDER_LIST_RESET })
+  dispatch({ type: ORDER_DETAILS_RESET })
+  dispatch({ type: ORDER_CREATE_RESET })
+  dispatch({ type: ORDER_PAY_RESET })
+  dispatch({ type: ORDER_DELIVER_RESET })
+  dispatch({ type: PRODUCT_CREATE_RESET })
+  dispatch({ type: PRODUCT_UPDATE_RESET })
+  dispatch({ type: PRODUCT_CREATE_REVIEW_RESET })
+  if (history && typeof history.replace === 'function') {
+    history.replace('/login')
+  } else {
+    document.location.href = '/login'
+  }
 }
 
 export const register = (name, email, password) => async (dispatch) => {
@@ -99,6 +123,8 @@ export const register = (name, email, password) => async (dispatch) => {
       config
     )
 
+    localStorage.setItem('userInfo', JSON.stringify(data))
+
     dispatch({
       type: USER_REGISTER_SUCCESS,
       payload: data,
@@ -108,8 +134,6 @@ export const register = (name, email, password) => async (dispatch) => {
       type: USER_LOGIN_SUCCESS,
       payload: data,
     })
-
-    localStorage.setItem('userInfo', JSON.stringify(data))
   } catch (error) {
     dispatch({
       type: USER_REGISTER_FAIL,
@@ -177,6 +201,7 @@ export const updateUserProfile = (user) => async (dispatch, getState) => {
 
     const { data } = await axios.put(`/api/users/profile`, user, config)
 
+    localStorage.setItem('userInfo', JSON.stringify(data))
     dispatch({
       type: USER_UPDATE_PROFILE_SUCCESS,
       payload: data,
@@ -185,7 +210,6 @@ export const updateUserProfile = (user) => async (dispatch, getState) => {
       type: USER_LOGIN_SUCCESS,
       payload: data,
     })
-    localStorage.setItem('userInfo', JSON.stringify(data))
   } catch (error) {
     const message =
       error.response && error.response.data.message

@@ -15,8 +15,20 @@
       "dest": "https://handmade-haven-6ygd.onrender.com/api/$1"
     },
     {
-      "src": "/(.*)",
+      "src": "/static/(.*)",
+      "dest": "/frontend/build/static/$1"
+    },
+    {
+      "src": "/images/(.*)",
+      "dest": "/frontend/build/images/$1"
+    },
+    {
+      "src": "/(favicon\\.ico|logo192\\.png|logo512\\.png|manifest\\.json|robots\\.txt|offline\\.html|serviceWorker\\.js)",
       "dest": "/frontend/build/$1"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/frontend/build/index.html"
     }
   ]
 }

@@ -32,7 +32,7 @@ const ProfileScreen = ({ location, history }) => {
 
   useEffect(() => {
     if (!userInfo) {
-      history.push('/login');
+      history.replace('/login');
     } else {
       if (!user || !user.name || success) {
         dispatch({ type: USER_UPDATE_PROFILE_RESET });
@@ -44,6 +44,10 @@ const ProfileScreen = ({ location, history }) => {
       }
     }
   }, [dispatch, history, userInfo, user, success]);
+
+  if (!userInfo) {
+    return null;
+  }
 
   const submitHandler = (e) => {
     e.preventDefault();

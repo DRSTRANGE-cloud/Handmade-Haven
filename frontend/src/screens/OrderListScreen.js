@@ -18,12 +18,18 @@ const OrderListScreen = ({ history }) => {
   const sellerView = userInfo?.isAdminSeller && !userInfo?.isAdmin
 
   useEffect(() => {
-    if (userInfo && (userInfo.isAdmin || userInfo.isAdminSeller)) {
-      dispatch(listOrders())
+    if (!userInfo) {
+      history.replace('/login')
+    } else if (!userInfo.isAdmin && !userInfo.isAdminSeller) {
+      history.replace('/')
     } else {
-      history.push('/login')
+      dispatch(listOrders())
     }
   }, [dispatch, history, userInfo])
+
+  if (!userInfo || (!userInfo.isAdmin && !userInfo.isAdminSeller)) {
+    return null
+  }
 
   return (
     <Container>

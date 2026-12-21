@@ -20,12 +20,18 @@ const UserListScreen = ({ history }) => {
   const { success: successDelete } = userDelete;
 
   useEffect(() => {
-    if (userInfo && userInfo.isAdmin) {
-      dispatch(listUsers());
+    if (!userInfo) {
+      history.replace('/login');
+    } else if (!userInfo.isAdmin) {
+      history.replace('/');
     } else {
-      history.push('/login');
+      dispatch(listUsers());
     }
   }, [dispatch, history, successDelete, userInfo]);
+
+  if (!userInfo || !userInfo.isAdmin) {
+    return null;
+  }
 
   const deleteHandler = (id) => {
     if (window.confirm('Are you sure')) {

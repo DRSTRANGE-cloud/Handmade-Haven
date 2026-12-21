@@ -81,6 +81,7 @@ export const userUpdateProfileReducer = (state = {}, action) => {
     case USER_UPDATE_PROFILE_FAIL:
       return { loading: false, error: action.payload }
     case USER_UPDATE_PROFILE_RESET:
+    case USER_LOGOUT:
       return {}
     default:
       return state
@@ -124,6 +125,7 @@ export const userUpdateReducer = (state = { user: {} }, action) => {
     case USER_UPDATE_FAIL:
       return { loading: false, error: action.payload }
     case USER_UPDATE_RESET:
+    case USER_LOGOUT:
       return {
         user: {},
       }

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Route } from 'react-router-dom';
+import { Route, useHistory } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { LinkContainer } from 'react-router-bootstrap';
 import { Navbar, Nav, Container, NavDropdown } from 'react-bootstrap';
@@ -9,6 +9,7 @@ import logo from '../assets/images/logo.png';
 
 const Header = () => {
   const dispatch = useDispatch();
+  const history = useHistory();
   const [expanded, setExpanded] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const headerRef = useRef(null);
@@ -19,7 +20,9 @@ const Header = () => {
   const { userInfo } = userLogin;
 
   const logoutHandler = () => {
-    dispatch(logout());
+    setExpanded(false);
+    setSearchOpen(false);
+    dispatch(logout(history));
   };
 
   useEffect(() => {

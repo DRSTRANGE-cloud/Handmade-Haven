@@ -3,7 +3,15 @@ import assert from 'node:assert/strict'
 import mongoose from 'mongoose'
 import Order from '../models/orderModel.js'
 import Product from '../models/productModel.js'
-import { getMyOrders, getOrderById, getOrders, updateOrderToDelivered } from './orderController.js'
+import {
+  addOrderItems,
+  getMyOrders,
+  getOrderById,
+  getOrders,
+  switchOrderPaymentMethod,
+  updateOrderToDelivered,
+  updateOrderToPaid,
+} from './orderController.js'
 
 const sellerA = new mongoose.Types.ObjectId()
 const sellerB = new mongoose.Types.ObjectId()
@@ -275,5 +283,133 @@ test('non-owning seller delivery returns 404 and emits ownership AUTHZ_DENIED', 
       else process.env[k] = v
     }
   }
+})
+
+test('addOrderItems rejects unsupported payment methods before querying products', async (t) => {
+  t.mock.method(Product, 'findById', () => assert.fail('product query should not run'))
+  const { res, next, result } = responseFor()
+
+  await addOrderItems({
+    user: { _id: buyer },
+    body: {
+      paymentMethod: 'Crypto',
+      orderItems: [{ product: productA.toString(), qty: 1 }],
+      shippingAddress: { address: '1 Main', city: 'Pune', postalCode: '411001', country: 'India' },
+    },
+  }, res, next)
+
+  assert.equal(result().status, 400)
+  assert.match(result().error.message, /Invalid payment method/)
+})
+
+test('addOrderItems computes authoritative totals server-side and saves only after validating all stock', async (t) => {
+  let savedCount = 0
+  const prod = {
+    _id: productA,
+    name: 'Clay Lamp',
+    image: '/uploads/lamp.jpg',
+    price: 50,
+    countInStock: 5,
+    async save() { savedCount += 1; return this },
+  }
+  t.mock.method(Product, 'findById', async () => prod)
+  t.mock.method(Order, 'findOne', () => ({ sort: async () => null }))
+  let savedOrder = null
+  t.mock.method(Order.prototype, 'save', async function () {
+    savedOrder = this
+    return this
+  })
+  const { res, next, result } = responseFor()
+
+  await addOrderItems({
+    user: { _id: buyer },
+    body: {
+      paymentMethod: 'PayPal',
+      orderItems: [{ product: productA.toString(), qty: 2, price: 1, name: 'Tampered' }],
+      shippingAddress: { address: '1 Main', city: 'Pune', postalCode: '411001', country: 'India' },
+      itemsPrice: 2,
+      shippingPrice: 0,
+      totalPrice: 2,
+    },
+  }, res, next)
+
+  assert.equal(result().status, 201)
+  assert.equal(savedCount, 1)
+  assert.equal(prod.countInStock, 3)
+  assert.equal(savedOrder.orderItems[0].price, 50)
+  assert.equal(savedOrder.shippingPrice, 100)
+  assert.equal(savedOrder.totalPrice, 200)
+})
+
+test('updateOrderToPaid rejects duplicate payment, COD orders, and incomplete PayPal captures', async (t) => {
+  const cases = [
+    { order: { _id: orderId, isPaid: true, paymentMethod: 'PayPal' }, body: { id: 'PAY-1', status: 'COMPLETED' }, match: /already paid/i },
+    { order: { _id: orderId, isPaid: false, paymentMethod: 'COD' }, body: { id: 'PAY-1', status: 'COMPLETED' }, match: /Cash on Delivery/i },
+    { order: { _id: orderId, isPaid: false, paymentMethod: 'PayPal' }, body: { id: 'PAY-1', status: 'FAILED' }, match: /not completed/i },
+  ]
+  for (const testCase of cases) {
+    t.mock.method(Order, 'findOne', async () => ({
+      ...testCase.order,
+      save: async () => assert.fail('order should not be saved'),
+    }))
+    const { res, next, result } = responseFor()
+    await updateOrderToPaid({
+      params: { id: orderId.toString() },
+      user: { _id: buyer, isAdmin: false },
+      body: testCase.body,
+    }, res, next)
+    assert.equal(result().status, 400)
+    assert.match(result().error.message, testCase.match)
+  }
+})
+
+test('switchOrderPaymentMethod converts unpaid PayPal order to COD without marking it paid', async (t) => {
+  const order = {
+    _id: orderId,
+    user: { _id: buyer, name: 'Buyer', email: 'buyer@example.test' },
+    orderItems: [{ product: productA, name: 'Clay Lamp', qty: 2, price: 60 }],
+    shippingAddress: { address: '1 Main', city: 'Pune', postalCode: '411001', country: 'India' },
+    paymentMethod: 'PayPal',
+    isPaid: false,
+    isDelivered: false,
+    shippingPrice: 0,
+    totalPrice: 120,
+    async save() { return this },
+  }
+  t.mock.method(Order, 'findOne', () => ({ populate: async () => order }))
+  const { res, next, result } = responseFor()
+
+  await switchOrderPaymentMethod({
+    params: { id: orderId.toString() },
+    user: { _id: buyer, isAdmin: false },
+    body: { paymentMethod: 'COD' },
+  }, res, next)
+
+  assert.equal(result().status, 200)
+  assert.equal(order.paymentMethod, 'COD')
+  assert.equal(order.isPaid, false)
+  assert.equal(order.totalPrice, 120)
+  assert.equal(order.paymentResult.status, 'COD_PENDING')
+})
+
+test('switchOrderPaymentMethod rejects already-paid orders', async (t) => {
+  t.mock.method(Order, 'findOne', () => ({
+    populate: async () => ({
+      _id: orderId,
+      isPaid: true,
+      isDelivered: false,
+      paymentMethod: 'PayPal',
+    }),
+  }))
+  const { res, next, result } = responseFor()
+
+  await switchOrderPaymentMethod({
+    params: { id: orderId.toString() },
+    user: { _id: buyer, isAdmin: false },
+    body: { paymentMethod: 'COD' },
+  }, res, next)
+
+  assert.equal(result().status, 400)
+  assert.match(result().error.message, /already paid/i)
 })
 

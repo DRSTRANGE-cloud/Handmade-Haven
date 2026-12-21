@@ -12,6 +12,7 @@ import {
 } from 'react-bootstrap';
 import { useDispatch, useSelector } from 'react-redux';
 import Message from '../components/Message';
+import Loader from '../components/Loader';
 import CheckoutSteps from '../components/CheckoutSteps';
 import { createOrder } from '../actions/orderActions';
 import { ORDER_CREATE_RESET } from '../constants/orderConstants';
@@ -22,29 +23,30 @@ const PlaceOrderScreen = ({ history }) => {
 
   const cart = useSelector((state) => state.cart)
 
-  if (!cart.shippingAddress.address) {
-    history.push('/shipping')
-  } else if (!cart.paymentMethod) {
-    history.push('/payment')
-  }
+  useEffect(() => {
+    if (!cart.shippingAddress.address) {
+      history.replace('/shipping')
+    } else if (!cart.paymentMethod) {
+      history.replace('/payment')
+    }
+  }, [history, cart.shippingAddress.address, cart.paymentMethod])
   //   Calculate prices
   const addDecimals = (num) => {
     return (Math.round(num * 100) / 100).toFixed(2)
   }
 
-  cart.itemsPrice = addDecimals(
-    cart.cartItems.reduce((acc, item) => acc + item.price * item.qty, 0)
+  const itemsPrice = addDecimals(
+    cart.cartItems.reduce((acc, item) => acc + Number(item.price) * Number(item.qty), 0)
   )
-  cart.shippingPrice = addDecimals(cart.itemsPrice > 100 ? 0 : 100)
-  cart.totalPrice = (Number(cart.itemsPrice) + Number(cart.shippingPrice))
-    .toFixed(2)
+  const shippingPrice = addDecimals(Number(itemsPrice) > 100 ? 0 : 100)
+  const totalPrice = (Number(itemsPrice) + Number(shippingPrice)).toFixed(2)
 
   const orderCreate = useSelector((state) => state.orderCreate)
-  const { order, success, error } = orderCreate
+  const { order, loading, success, error } = orderCreate
 
   useEffect(() => {
     if (success) {
-      history.push(`/order/${order._id}`)
+      history.replace(`/order/${order._id}`)
       dispatch({ type: USER_DETAILS_RESET })
       dispatch({ type: ORDER_CREATE_RESET })
     }
@@ -52,15 +54,15 @@ const PlaceOrderScreen = ({ history }) => {
   }, [history, success])
 
   const placeOrderHandler = () => {
+    if (loading || cart.cartItems.length === 0) return
     dispatch(
       createOrder({
         orderItems: cart.cartItems,
         shippingAddress: cart.shippingAddress,
         paymentMethod: cart.paymentMethod,
-        itemsPrice: cart.itemsPrice,
-        shippingPrice: cart.shippingPrice,
-        // taxPrice: cart.taxPrice,
-        totalPrice: cart.totalPrice,
+        itemsPrice,
+        shippingPrice,
+        totalPrice,
       })
     )
   }
@@ -84,7 +86,10 @@ const PlaceOrderScreen = ({ history }) => {
             <ListGroup.Item>
               <h2>Payment Method</h2>
               <strong>Method: </strong>
-              {cart.paymentMethod}
+              {cart.paymentMethod}{' '}
+              <Link to="/payment" className="ml-2">
+                Change
+              </Link>
             </ListGroup.Item>
 
             <ListGroup.Item>
@@ -125,32 +130,33 @@ const PlaceOrderScreen = ({ history }) => {
               <ListGroup.Item>
                 <Row>
                   <Col>Items</Col>
-                  <Col>&#8377;{cart.itemsPrice}</Col>
+                  <Col>&#8377;{itemsPrice}</Col>
                 </Row>
               </ListGroup.Item>
               <ListGroup.Item>
                 <Row>
                   <Col>Shipping</Col>
-                  <Col>&#8377;{cart.shippingPrice}</Col>
+                  <Col>&#8377;{shippingPrice}</Col>
                 </Row>
               </ListGroup.Item>
               <ListGroup.Item>
                 <Row>
                   <Col>Total</Col>
-                  <Col>&#8377;{cart.totalPrice}</Col>
+                  <Col>&#8377;{totalPrice}</Col>
                 </Row>
               </ListGroup.Item>
               <ListGroup.Item>
                 {error && <Message variant="danger">{error}</Message>}
               </ListGroup.Item>
               <ListGroup.Item>
+                {loading && <Loader />}
                 <Button
                   type="button"
                   className="btn-block responsive-full-btn"
-                  disabled={cart.cartItems.length === 0}
+                  disabled={loading || cart.cartItems.length === 0}
                   onClick={placeOrderHandler}
                 >
-                  Place Order
+                  {loading ? 'Placing Order...' : 'Place Order'}
                 </Button>
               </ListGroup.Item>
             </ListGroup>

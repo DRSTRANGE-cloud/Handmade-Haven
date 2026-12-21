@@ -3,6 +3,7 @@ import {
   addOrderItems,
   getOrderById,
   updateOrderToPaid,
+  switchOrderPaymentMethod,
   updateOrderToDelivered,
   getMyOrders,
   getOrders,
@@ -22,6 +23,7 @@ router
 router.route('/myorders').get(protect, getMyOrders)
 router.route('/:id').get(protect, getOrderById)
 router.route('/:id/pay').put(protect, updateOrderToPaid)
+router.route('/:id/payment-method').put(protect, switchOrderPaymentMethod)
 router
   .route('/:id/deliver')
   .put(protect, updateOrderToDelivered)

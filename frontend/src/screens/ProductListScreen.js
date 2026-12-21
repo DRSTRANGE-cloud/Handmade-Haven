@@ -39,18 +39,23 @@ const ProductListScreen = ({ history, match }) => {
 
   const userLogin = useSelector((state) => state.userLogin);
   const { userInfo } = userLogin;
+  const sellerView = Boolean(userInfo?.isAdminSeller && !userInfo?.isAdmin);
 
   useEffect(() => {
     dispatch({ type: PRODUCT_CREATE_RESET });
 
-    if (!userInfo || (!userInfo.isAdmin && !userInfo.isAdminSeller)) {
-      history.push('/login');
+    if (!userInfo) {
+      history.replace('/login');
+      return;
+    }
+    if (!userInfo.isAdmin && !userInfo.isAdminSeller) {
+      history.replace('/');
       return;
     }
 
     if (successCreate) {
       history.push(`/admin/product/${createdProduct._id}/edit`);
-    } else if (userInfo.isAdminSeller) {
+    } else if (sellerView) {
       dispatch(listSellerProducts('', pageNumber));
     } else {
       dispatch(listProducts('', pageNumber));
@@ -59,11 +64,16 @@ const ProductListScreen = ({ history, match }) => {
     dispatch,
     history,
     userInfo,
+    sellerView,
     successDelete,
     successCreate,
     createdProduct,
     pageNumber,
   ]);
+
+  if (!userInfo || (!userInfo.isAdmin && !userInfo.isAdminSeller)) {
+    return null;
+  }
 
   const deleteHandler = (id) => {
     if (window.confirm('Are you sure')) {
@@ -79,7 +89,7 @@ const ProductListScreen = ({ history, match }) => {
     <Container>
       <Row className="align-items-center">
         <Col>
-          {userInfo?.isAdminSeller ? <h1>My Products</h1> : <h1>Products</h1>}
+          {sellerView ? <h1>My Products</h1> : <h1>Products</h1>}
         </Col>
         <Col className="text-right">
           <Button className="my-3" onClick={createProductHandler}>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Form, Button, Container } from 'react-bootstrap';
 import { useDispatch, useSelector } from 'react-redux';
 import FormContainer from '../components/FormContainer';
@@ -9,11 +9,13 @@ const PaymentScreen = ({ history }) => {
   const cart = useSelector((state) => state.cart);
   const { shippingAddress } = cart;
 
-  if (!shippingAddress.address) {
-    history.push('/shipping');
-  }
+  useEffect(() => {
+    if (!shippingAddress.address) {
+      history.replace('/shipping');
+    }
+  }, [history, shippingAddress.address]);
 
-  const [paymentMethod, setPaymentMethod] = useState('PayPal');
+  const [paymentMethod, setPaymentMethod] = useState(cart.paymentMethod || 'PayPal');
 
   const dispatch = useDispatch();
 

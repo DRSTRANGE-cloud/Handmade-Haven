@@ -37,6 +37,14 @@ const ProductEditScreen = ({ match, history }) => {
   } = productUpdate;
 
   useEffect(() => {
+    if (!userInfo) {
+      history.replace('/login');
+      return;
+    }
+    if (!userInfo.isAdmin && !userInfo.isAdminSeller) {
+      history.replace('/');
+      return;
+    }
     if (successUpdate) {
       dispatch({ type: PRODUCT_UPDATE_RESET });
       history.push('/admin/productlist');
@@ -53,7 +61,11 @@ const ProductEditScreen = ({ match, history }) => {
         setDescription(product.description);
       }
     }
-  }, [dispatch, history, productId, product, successUpdate]);
+  }, [dispatch, history, userInfo, productId, product, successUpdate]);
+
+  if (!userInfo || (!userInfo.isAdmin && !userInfo.isAdminSeller)) {
+    return null;
+  }
 
   const uploadFileHandler = async (e) => {
     const file = e.target.files[0];

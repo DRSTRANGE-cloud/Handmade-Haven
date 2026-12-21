@@ -18,6 +18,9 @@ const UserEditScreen = ({ match, history }) => {
 
   const dispatch = useDispatch();
 
+  const userLogin = useSelector((state) => state.userLogin);
+  const { userInfo } = userLogin;
+
   const userDetails = useSelector((state) => state.userDetails);
   const { loading, error, user } = userDetails;
 
@@ -29,6 +32,14 @@ const UserEditScreen = ({ match, history }) => {
   } = userUpdate;
 
   useEffect(() => {
+    if (!userInfo) {
+      history.replace('/login');
+      return;
+    }
+    if (!userInfo.isAdmin) {
+      history.replace('/');
+      return;
+    }
     if (successUpdate) {
       dispatch({ type: USER_UPDATE_RESET });
       history.push('/admin/userlist');
@@ -42,7 +53,11 @@ const UserEditScreen = ({ match, history }) => {
         setIsAdminSeller(Boolean(user.isAdminSeller));
       }
     }
-  }, [dispatch, history, userId, user, successUpdate]);
+  }, [dispatch, history, userInfo, userId, user, successUpdate]);
+
+  if (!userInfo || !userInfo.isAdmin) {
+    return null;
+  }
 
   const submitHandler = (e) => {
     e.preventDefault();

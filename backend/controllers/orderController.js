@@ -156,77 +156,115 @@ export const updateOrderToDelivered = asyncHandler(async (req, res) => {
   }
 })
 
+const ALLOWED_PAYMENT_METHODS = ['PayPal', 'COD']
+
+const roundCurrency = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100
+
+const isValidShippingAddress = (shippingAddress) => Boolean(
+  shippingAddress &&
+  typeof shippingAddress === 'object' &&
+  String(shippingAddress.address || '').trim() &&
+  String(shippingAddress.city || '').trim() &&
+  String(shippingAddress.postalCode || '').trim() &&
+  String(shippingAddress.country || '').trim()
+)
+
 const addOrderItems = asyncHandler(async (req, res) => {
   const {
     orderItems,
     shippingAddress,
     paymentMethod,
-    itemsPrice,
-    shippingPrice,
-    totalPrice,
   } = req.body;
 
-  let itemsTotalServer = 0
+  if (!ALLOWED_PAYMENT_METHODS.includes(paymentMethod)) {
+    res.status(400)
+    throw new Error('Invalid payment method')
+  }
+
+  if (!isValidShippingAddress(shippingAddress)) {
+    res.status(400)
+    throw new Error('Valid shipping address is required')
+  }
 
   if (!Array.isArray(orderItems) || orderItems.length === 0) {
     res.status(400);
     throw new Error("No order items");
-    return;
-  } else {
-    const safeOrderItems = []
-    for (const item of orderItems) {
-      if (!mongoose.Types.ObjectId.isValid(item.product)) {
-        res.status(400)
-        throw new Error('Invalid product in order')
-      }
-      const product = await Product.findById(item.product);
-      if (product) {
-        if (product.countInStock < item.qty) {
-          res.status(400);
-          throw new Error(`Not enough stock for ${product.name}`);
-        }
-        product.countInStock -= item.qty;
-        await product.save();
-        itemsTotalServer += product.price * item.qty
-        safeOrderItems.push({ ...item, product: product._id })
-      } else {
-        res.status(404)
-        throw new Error('Product not found')
-      }
-    }
-
-    const previousOrder = await Order.findOne({ user: req.user._id }).sort({ createdAt: 'desc' })
-    const createdAtAddress = previousOrder?.shippingAddress
-    const newShippingAddress = !createdAtAddress ||
-      ['address', 'city', 'postalCode', 'country'].some(
-        (key) => createdAtAddress[key] !== shippingAddress?.[key]
-      )
-
-    const order = new Order({
-      orderItems: safeOrderItems,
-      user: req.user._id,
-      shippingAddress,
-      paymentMethod,
-      itemsPrice,
-      shippingPrice,
-      totalPrice,
-    });
-
-    const createdOrder = await order.save();
-    track('ORDER_PLACED', req, {
-      userId: req.user._id,
-      metadata: {
-        items_total_server: Math.round(itemsTotalServer * 100) / 100,
-        items_total_client: itemsPrice,
-        order_id: String(createdOrder._id),
-        payment_method: paymentMethod,
-        items_count: orderItems.length,
-        first_order: !previousOrder,
-        new_shipping_address: newShippingAddress,
-      },
-    })
-    res.status(201).json(createdOrder);
   }
+
+  // Validate all items and stock before mutating inventory
+  const resolvedItems = []
+  let itemsTotalServer = 0
+  for (const item of orderItems) {
+    const qty = Number(item.qty)
+    if (!mongoose.Types.ObjectId.isValid(item.product)) {
+      res.status(400)
+      throw new Error('Invalid product in order')
+    }
+    if (!Number.isInteger(qty) || qty <= 0) {
+      res.status(400)
+      throw new Error('Invalid item quantity')
+    }
+    const product = await Product.findById(item.product);
+    if (!product) {
+      res.status(404)
+      throw new Error('Product not found')
+    }
+    if (product.countInStock < qty) {
+      res.status(400);
+      throw new Error(`Not enough stock for ${product.name}`);
+    }
+    itemsTotalServer += Number(product.price) * qty
+    resolvedItems.push({ product, qty })
+  }
+
+  const safeOrderItems = []
+  for (const { product, qty } of resolvedItems) {
+    product.countInStock -= qty;
+    await product.save();
+    safeOrderItems.push({
+      name: product.name,
+      qty,
+      image: product.image,
+      price: Number(product.price),
+      product: product._id,
+    })
+  }
+
+  itemsTotalServer = roundCurrency(itemsTotalServer)
+  const shippingPriceServer = roundCurrency(itemsTotalServer > 100 ? 0 : 100)
+  const totalPriceServer = roundCurrency(itemsTotalServer + shippingPriceServer)
+
+  const previousOrder = await Order.findOne({ user: req.user._id }).sort({ createdAt: 'desc' })
+  const createdAtAddress = previousOrder?.shippingAddress
+  const newShippingAddress = !createdAtAddress ||
+    ['address', 'city', 'postalCode', 'country'].some(
+      (key) => createdAtAddress[key] !== shippingAddress?.[key]
+    )
+
+  const order = new Order({
+    orderItems: safeOrderItems,
+    user: req.user._id,
+    shippingAddress,
+    paymentMethod,
+    itemsPrice: itemsTotalServer,
+    shippingPrice: shippingPriceServer,
+    totalPrice: totalPriceServer,
+  });
+
+  const createdOrder = await order.save();
+  track('ORDER_PLACED', req, {
+    userId: req.user._id,
+    metadata: {
+      items_total_server: itemsTotalServer,
+      items_total_client: req.body.itemsPrice,
+      order_id: String(createdOrder._id),
+      payment_method: paymentMethod,
+      items_count: orderItems.length,
+      first_order: !previousOrder,
+      new_shipping_address: newShippingAddress,
+    },
+  })
+  res.status(201).json(createdOrder);
 });
 
 const getOrderById = asyncHandler(async (req, res) => {
@@ -255,6 +293,72 @@ const getOrderById = asyncHandler(async (req, res) => {
   throw new Error('Order not found')
 });
 
+const switchOrderPaymentMethod = asyncHandler(async (req, res) => {
+  invalidOrderId(req, res)
+  const { paymentMethod } = req.body
+
+  if (paymentMethod !== 'COD') {
+    res.status(400)
+    throw new Error('Only Cash on Delivery (COD) fallback is supported')
+  }
+
+  const order = isAdmin(req.user)
+    ? await Order.findById(req.params.id).populate('user', 'name email')
+    : await Order.findOne({ _id: req.params.id, user: req.user._id }).populate('user', 'name email')
+
+  if (!order) {
+    if (!isAdmin(req.user)) trackOrderAccessDenied(req)
+    res.status(404)
+    throw new Error('Order not found')
+  }
+
+  if (order.isPaid) {
+    res.status(400)
+    throw new Error('Order is already paid')
+  }
+
+  if (order.isDelivered) {
+    res.status(400)
+    throw new Error('Order is already delivered')
+  }
+
+  if (!Array.isArray(order.orderItems) || order.orderItems.length === 0) {
+    res.status(400)
+    throw new Error('Order has no items')
+  }
+
+  if (!isValidShippingAddress(order.shippingAddress)) {
+    res.status(400)
+    throw new Error('Valid shipping address is required for Cash on Delivery')
+  }
+
+  const itemsTotal = roundCurrency(
+    order.orderItems.reduce((acc, item) => acc + Number(item.price) * Number(item.qty), 0)
+  )
+  const shippingPrice = roundCurrency(itemsTotal > 100 ? 0 : 100)
+  const totalPrice = roundCurrency(itemsTotal + shippingPrice)
+
+  if (totalPrice <= 0) {
+    res.status(400)
+    throw new Error('Order is not eligible for Cash on Delivery')
+  }
+
+  order.paymentMethod = 'COD'
+  order.isPaid = false
+  order.paidAt = undefined
+  order.shippingPrice = shippingPrice
+  order.totalPrice = totalPrice
+  order.paymentResult = {
+    id: `COD-${order._id}`,
+    status: 'COD_PENDING',
+    update_time: new Date().toISOString(),
+    email_address: order.user?.email,
+  }
+
+  const updatedOrder = await order.save()
+  res.json(updatedOrder)
+})
+
 const updateOrderToPaid = asyncHandler(async (req, res) => {
   invalidOrderId(req, res)
   const order = isAdmin(req.user)
@@ -262,12 +366,25 @@ const updateOrderToPaid = asyncHandler(async (req, res) => {
     : await Order.findOne({ _id: req.params.id, user: req.user._id })
 
   if (order) {
+    if (order.isPaid) {
+      res.status(400)
+      throw new Error('Order is already paid')
+    }
+    if (order.paymentMethod === 'COD') {
+      res.status(400)
+      throw new Error('Cash on Delivery orders cannot be marked paid via online checkout')
+    }
+    if (!req.body?.id || String(req.body.status || '').toUpperCase() !== 'COMPLETED') {
+      res.status(400)
+      throw new Error('Payment was not completed')
+    }
+
     order.isPaid = true;
     order.paidAt = Date.now();
     order.paymentResult = {
-      id: req.body.id,
-      status: req.body.status,
-      update_time: req.body.update_time,
+      id: String(req.body.id),
+      status: String(req.body.status),
+      update_time: req.body.update_time || new Date().toISOString(),
       email_address: req.body.payer?.email_address,
     };
 
@@ -325,6 +442,7 @@ export {
   addOrderItems,
   getOrderById,
   updateOrderToPaid,
+  switchOrderPaymentMethod,
   getMyOrders,
   getOrders,
 };

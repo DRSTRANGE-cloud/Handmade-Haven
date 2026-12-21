@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getImageUrl } from '../utils/imageHelper'
 import LoadingImage from '../components/LoadingImage'
@@ -17,6 +17,7 @@ import { addToCart, removeFromCart } from '../actions/cartActions';
 
 const CartScreen = ({ match, location, history }) => {
   const productId = match.params.id;
+  const [cartError, setCartError] = useState('');
 
   const qtyParam = new URLSearchParams(location.search).get('qty');
   const qty = Math.max(1, Number.parseInt(qtyParam, 10) || 1);
@@ -25,19 +26,50 @@ const CartScreen = ({ match, location, history }) => {
 
   const cart = useSelector((state) => state.cart);
   const { cartItems } = cart;
+  const userLogin = useSelector((state) => state.userLogin);
+  const { userInfo } = userLogin;
 
   useEffect(() => {
+    let active = true;
     if (productId) {
-      dispatch(addToCart(productId, qty));
+      setCartError('');
+      Promise.resolve(dispatch(addToCart(productId, qty))).catch((err) => {
+        if (active) {
+          setCartError(
+            err?.response?.data?.message ||
+              err?.message ||
+              'Could not update your cart. Please try again.'
+          );
+        }
+      });
     }
+    return () => {
+      active = false;
+    };
   }, [dispatch, productId, qty]);
 
+  const qtyChangeHandler = (id, nextQty) => {
+    setCartError('');
+    Promise.resolve(dispatch(addToCart(id, Number(nextQty)))).catch((err) => {
+      setCartError(
+        err?.response?.data?.message ||
+          err?.message ||
+          'Could not update quantity. Please try again.'
+      );
+    });
+  };
+
   const removeFromCartHandler = (id) => {
+    setCartError('');
     dispatch(removeFromCart(id));
   };
 
   const checkoutHandler = () => {
-    history.push('/login?redirect=shipping');
+    if (userInfo) {
+      history.push('/shipping');
+    } else {
+      history.push('/login?redirect=/shipping');
+    }
   };
 
   return (
@@ -45,13 +77,16 @@ const CartScreen = ({ match, location, history }) => {
       <Row className="cart-screen-layout">
         <Col xs={12} lg={8}>
           <h1>Shopping Cart</h1>
+          {cartError && <Message variant="danger">{cartError}</Message>}
           {cartItems.length === 0 ? (
             <Message>
               Your cart is empty <Link to="/">Go Back</Link>
             </Message>
           ) : (
             <ListGroup variant="flush">
-              {cartItems.map((item) => (
+              {cartItems.map((item) => {
+                const stockCount = Math.max(0, Number.parseInt(item.countInStock, 10) || 0);
+                return (
                 <ListGroup.Item key={item.product}>
                   <Row className="cart-item-row">
                     <Col xs={4} sm={3} md={2} className="cart-item-media">
@@ -62,21 +97,23 @@ const CartScreen = ({ match, location, history }) => {
                     </Col>
                     <Col xs={6} md={2} className="cart-item-price">&#8377;{item.price}</Col>
                     <Col xs={6} md={2} className="cart-item-qty">
-                      <Form.Control
-                        as="select"
-                        value={item.qty}
-                        onChange={(e) =>
-                          dispatch(
-                            addToCart(item.product, Number(e.target.value))
-                          )
-                        }
-                      >
-                        {[...Array(item.countInStock).keys()].map((x) => (
-                          <option key={x + 1} value={x + 1}>
-                            {x + 1}
-                          </option>
-                        ))}
-                      </Form.Control>
+                      {stockCount > 0 ? (
+                        <Form.Control
+                          as="select"
+                          value={Math.min(Math.max(1, Number(item.qty) || 1), stockCount)}
+                          onChange={(e) =>
+                            qtyChangeHandler(item.product, e.target.value)
+                          }
+                        >
+                          {[...Array(stockCount).keys()].map((x) => (
+                            <option key={x + 1} value={x + 1}>
+                              {x + 1}
+                            </option>
+                          ))}
+                        </Form.Control>
+                      ) : (
+                        <span className="text-muted">Out of stock</span>
+                      )}
                     </Col>
                     <Col xs={12} md={2} className="cart-item-remove">
                       <Button
@@ -90,7 +127,8 @@ const CartScreen = ({ match, location, history }) => {
                     </Col>
                   </Row>
                 </ListGroup.Item>
-              ))}
+                );
+              })}
             </ListGroup>
           )}
         </Col>
@@ -99,12 +137,12 @@ const CartScreen = ({ match, location, history }) => {
             <ListGroup variant="flush">
               <ListGroup.Item>
                 <h2>
-                  Subtotal ({cartItems.reduce((acc, item) => acc + item.qty, 0)}
+                  Subtotal ({cartItems.reduce((acc, item) => acc + (Number(item.qty) || 0), 0)}
                   ) items
                 </h2>
                 &#8377;
                 {cartItems
-                  .reduce((acc, item) => acc + item.qty * item.price, 0)
+                  .reduce((acc, item) => acc + (Number(item.qty) || 0) * (Number(item.price) || 0), 0)
                   .toFixed(2)}
               </ListGroup.Item>
               <ListGroup.Item>

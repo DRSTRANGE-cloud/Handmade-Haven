@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import axios from 'axios'
-import { PayPalButton } from 'react-paypal-button-v2'
 import { Link } from 'react-router-dom'
 import { Row, Col } from 'react-bootstrap'
 import { useDispatch, useSelector } from 'react-redux'
@@ -10,7 +9,7 @@ import Loader from '../components/Loader'
 import { getImageUrl } from '../utils/imageHelper'
 import LoadingImage from '../components/LoadingImage'
 import { OrderDetailSkeleton } from '../components/Skeletons'
-import { getOrderDetails, payOrder, deliverOrder } from '../actions/orderActions'
+import { getOrderDetails, payOrder, deliverOrder, switchOrderToCOD } from '../actions/orderActions'
 import { ORDER_PAY_RESET, ORDER_DELIVER_RESET } from '../constants/orderConstants'
 
 // ── animations ────────────────────────────────────────────
@@ -76,34 +75,96 @@ const OrderTrackerUI = ({ isPaid, isDelivered, paymentMethod }) => {
 const OrderScreen = ({ match, history }) => {
   const orderId = match.params.id
   const [sdkReady, setSdkReady] = useState(false)
+  const [sdkError, setSdkError] = useState('')
+  const [paymentError, setPaymentError] = useState('')
+  const [paymentNotice, setPaymentNotice] = useState('')
+  const [switchingCod, setSwitchingCod] = useState(false)
+  const [paypalRetryKey, setPaypalRetryKey] = useState(0)
+  const paypalContainerRef = useRef(null)
+  const paymentSubmittedRef = useRef(false)
   const dispatch = useDispatch()
 
   const { order, loading, error } = useSelector(s => s.orderDetails)
-  const { loading: loadingPay,     success: successPay }     = useSelector(s => s.orderPay)
+  const { loading: loadingPay, success: successPay, error: errorPay } = useSelector(s => s.orderPay)
   const { loading: loadingDeliver, success: successDeliver } = useSelector(s => s.orderDeliver)
   const { userInfo } = useSelector(s => s.userLogin)
   const sellerView = userInfo?.isAdminSeller && !userInfo?.isAdmin
+  const isOrderOwner = Boolean(userInfo && order?.user && userInfo._id === order.user._id)
+  const isCodEligible = Boolean(
+    order &&
+    !order.isPaid &&
+    !order.isDelivered &&
+    order.paymentMethod !== 'COD' &&
+    Array.isArray(order.orderItems) &&
+    order.orderItems.length > 0 &&
+    Number(order.totalPrice) > 0 &&
+    order.shippingAddress?.address
+  )
 
   const addDecimals = (n) => (Math.round(n * 100) / 100).toFixed(2)
   const itemsPrice = !loading && order
     ? addDecimals(
-        order.orderItems.reduce((acc, item) => acc + item.price * item.qty, 0)
+        order.orderItems.reduce((acc, item) => acc + Number(item.price) * Number(item.qty), 0)
       )
     : '0.00'
 
   useEffect(() => {
-    if (!userInfo) { history.push('/login'); return }
+    paymentSubmittedRef.current = false
+    setPaymentError('')
+    setSdkError('')
+    setPaymentNotice('')
+  }, [orderId])
+
+  useEffect(() => {
+    if (!userInfo) { history.replace('/login'); return }
+
+    let active = true
+    const handleLoad = () => {
+      if (!active) return
+      if (window.paypal && typeof window.paypal.Buttons === 'function') {
+        setSdkReady(true)
+        setSdkError('')
+      } else {
+        setSdkError('Online card / PayPal checkout failed to initialize. You can retry or switch to Cash on Delivery.')
+      }
+    }
+    const handleError = () => {
+      if (!active) return
+      setSdkReady(false)
+      setSdkError('Could not load PayPal checkout right now. You can retry or switch to Cash on Delivery.')
+    }
 
     const addPayPalScript = async () => {
-      if (document.querySelector('script[data-paypal-sdk="true"]')) return
-      const { data: clientId } = await axios.get('/api/config/paypal')
-      const script = document.createElement('script')
-      script.type = 'text/javascript'
-      script.src = `https://www.paypal.com/sdk/js?client-id=${clientId}`
-      script.async = true
-      script.dataset.paypalSdk = 'true'
-      script.onload = () => setSdkReady(true)
-      document.body.appendChild(script)
+      const existingScript = document.querySelector('script[data-paypal-sdk="true"]')
+      if (existingScript) {
+        if (window.paypal && typeof window.paypal.Buttons === 'function') {
+          handleLoad()
+        } else {
+          existingScript.addEventListener('load', handleLoad)
+          existingScript.addEventListener('error', handleError)
+        }
+        return
+      }
+
+      try {
+        const { data } = await axios.get('/api/config/paypal')
+        const clientId = String(data || '').trim()
+        if (!clientId) {
+          handleError()
+          return
+        }
+        if (!active) return
+        const script = document.createElement('script')
+        script.type = 'text/javascript'
+        script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(clientId)}&currency=USD&intent=capture`
+        script.async = true
+        script.dataset.paypalSdk = 'true'
+        script.addEventListener('load', handleLoad)
+        script.addEventListener('error', handleError)
+        document.body.appendChild(script)
+      } catch {
+        handleError()
+      }
     }
 
     if (!order || successPay || successDeliver || order._id !== orderId) {
@@ -111,17 +172,162 @@ const OrderScreen = ({ match, history }) => {
       dispatch({ type: ORDER_DELIVER_RESET })
       dispatch(getOrderDetails(orderId))
     } else if (!sellerView && !order.isPaid && order.paymentMethod !== 'COD') {
-      if (!window.paypal) addPayPalScript()
-      else setSdkReady(true)
+      if (window.paypal && typeof window.paypal.Buttons === 'function') {
+        setSdkReady(true)
+        setSdkError('')
+      } else if (isOrderOwner) {
+        addPayPalScript()
+      } else {
+        setSdkReady(true)
+      }
+    }
+
+    return () => {
+      active = false
+      const existingScript = document.querySelector('script[data-paypal-sdk="true"]')
+      if (existingScript) {
+        existingScript.removeEventListener('load', handleLoad)
+        existingScript.removeEventListener('error', handleError)
+      }
     }
     // eslint-disable-next-line
-  }, [dispatch, orderId, successPay, successDeliver, order, sellerView])
+  }, [dispatch, history, userInfo, orderId, successPay, successDeliver, order, sellerView, isOrderOwner, paypalRetryKey])
 
-  const successPaymentHandler = result => dispatch(payOrder(orderId, result))
-  const deliverHandler        = ()     => dispatch(deliverOrder(order))
+  useEffect(() => {
+    if (
+      !sdkReady ||
+      sellerView ||
+      !isOrderOwner ||
+      !order ||
+      order._id !== orderId ||
+      order.isPaid ||
+      order.paymentMethod === 'COD' ||
+      !paypalContainerRef.current ||
+      !window.paypal ||
+      typeof window.paypal.Buttons !== 'function'
+    ) {
+      return undefined
+    }
 
-  if (loading) return <OrderDetailSkeleton />
+    const container = paypalContainerRef.current
+    container.innerHTML = ''
+    let cancelled = false
+    let buttons
+
+    const amountValue = Number(order.totalPrice)
+    if (!Number.isFinite(amountValue) || amountValue <= 0) {
+      setPaymentError('This order total is invalid for online payment.')
+      return undefined
+    }
+
+    try {
+      buttons = window.paypal.Buttons({
+        style: {
+          layout: 'vertical',
+          shape: 'rect',
+        },
+        createOrder: (_data, actions) => {
+          setPaymentError('')
+          setPaymentNotice('')
+          return actions.order.create({
+            purchase_units: [
+              {
+                description: `Handmade Haven Order #${order._id.slice(-8).toUpperCase()}`,
+                amount: {
+                  currency_code: 'USD',
+                  value: amountValue.toFixed(2),
+                },
+              },
+            ],
+            application_context: {
+              shipping_preference: 'NO_SHIPPING',
+            },
+          })
+        },
+        onApprove: async (_data, actions) => {
+          if (paymentSubmittedRef.current) return
+          try {
+            const details = await actions.order.capture()
+            if (cancelled) return
+            if (!details || !details.id || String(details.status || '').toUpperCase() !== 'COMPLETED') {
+              setPaymentError('Payment was not completed. Your order has not been charged. You can retry or switch to Cash on Delivery.')
+              return
+            }
+            paymentSubmittedRef.current = true
+            dispatch(payOrder(orderId, details))
+          } catch {
+            if (!cancelled) {
+              paymentSubmittedRef.current = false
+              setPaymentError('Your card / PayPal payment could not be completed. Your order was not marked paid. Please try again or switch to Cash on Delivery.')
+            }
+          }
+        },
+        onCancel: () => {
+          if (!cancelled) {
+            setPaymentError('Payment was cancelled before completion. Your order is saved and has not been charged. You can retry or switch to Cash on Delivery.')
+          }
+        },
+        onError: () => {
+          if (!cancelled) {
+            setPaymentError('Debit/credit card payment could not be processed through PayPal. Your order is saved and unpaid. You can retry or switch to Cash on Delivery.')
+          }
+        },
+      })
+
+      if (buttons && typeof buttons.render === 'function') {
+        Promise.resolve(buttons.render(container)).catch(() => {
+          if (!cancelled) {
+            setPaymentError('Could not display PayPal / card payment options. You can retry or switch to Cash on Delivery.')
+          }
+        })
+      }
+    } catch {
+      setPaymentError('Could not initialize PayPal / card checkout. You can retry or switch to Cash on Delivery.')
+    }
+
+    return () => {
+      cancelled = true
+      if (buttons && typeof buttons.close === 'function') {
+        Promise.resolve(buttons.close()).catch(() => {})
+      }
+      container.innerHTML = ''
+    }
+  }, [dispatch, sdkReady, sellerView, isOrderOwner, order, orderId, paypalRetryKey])
+
+  const retryPayPalHandler = () => {
+    setPaymentError('')
+    setSdkError('')
+    setPaymentNotice('')
+    paymentSubmittedRef.current = false
+    const badScript = document.querySelector('script[data-paypal-sdk="true"]')
+    if (badScript && (!window.paypal || typeof window.paypal.Buttons !== 'function')) {
+      badScript.remove()
+    }
+    setSdkReady(Boolean(window.paypal && typeof window.paypal.Buttons === 'function'))
+    setPaypalRetryKey((k) => k + 1)
+  }
+
+  const switchToCodHandler = async () => {
+    if (switchingCod || !isCodEligible || !isOrderOwner) return
+    setSwitchingCod(true)
+    setPaymentError('')
+    setSdkError('')
+    try {
+      dispatch({ type: ORDER_PAY_RESET })
+      await dispatch(switchOrderToCOD(order._id))
+      setPaymentNotice(`Switched to Cash on Delivery. Please pay ₹${order.totalPrice} when your order arrives.`)
+    } catch (err) {
+      setPaymentError(err?.message || 'Could not switch this order to Cash on Delivery. Please try again.')
+    } finally {
+      setSwitchingCod(false)
+    }
+  }
+
+  const deliverHandler = () => dispatch(deliverOrder(order))
+
+  if (!userInfo) return null
   if (error)   return <Message variant="danger">{error}</Message>
+  if (loading || (order && order._id !== orderId)) return <OrderDetailSkeleton />
   if (!order)  return <Message variant="danger">Order details are unavailable.</Message>
 
   return (
@@ -209,13 +415,41 @@ const OrderScreen = ({ match, history }) => {
             {!sellerView && !order.isPaid && order.paymentMethod !== 'COD' && (
               <div style={{ marginTop: '1rem' }}>
                 {loadingPay && <Loader />}
-                {!sdkReady
-                  ? <Loader />
-                  : userInfo && order.user && userInfo._id === order.user._id
-                  ? <PayPalButton amount={order.totalPrice} onSuccess={successPaymentHandler} />
-                  : <ActionBtn disabled>Pay with PayPal</ActionBtn>}
+                {errorPay && <Message variant="danger">{errorPay}</Message>}
+                {(paymentError || sdkError) && (
+                  <Message variant="danger">
+                    {paymentError || sdkError}
+                  </Message>
+                )}
+                {isOrderOwner ? (
+                  <>
+                    {!sdkReady && !sdkError && <Loader />}
+                    <div ref={paypalContainerRef} />
+                    {(paymentError || sdkError || errorPay) && (
+                      <FallbackActions>
+                        <SecondaryActionBtn type="button" onClick={retryPayPalHandler}>
+                          Try Card / PayPal Again
+                        </SecondaryActionBtn>
+                        {isCodEligible && (
+                          <ActionBtn
+                            type="button"
+                            onClick={switchToCodHandler}
+                            disabled={switchingCod}
+                          >
+                            {switchingCod ? 'Switching to COD...' : 'Switch to Cash on Delivery (COD)'}
+                          </ActionBtn>
+                        )}
+                      </FallbackActions>
+                    )}
+                  </>
+                ) : (
+                  <ActionBtn disabled>Pay with PayPal</ActionBtn>
+                )}
               </div>
             )}
+
+            {/* COD confirmation notice */}
+            {paymentNotice && <Message variant="success">{paymentNotice}</Message>}
 
             {/* COD notice */}
             {order.paymentMethod === 'COD' && !order.isPaid && (
@@ -411,6 +645,21 @@ const ActionBtn = styled.button`
   transition: opacity 0.2s, transform 0.2s;
   &:hover:not(:disabled) { transform: translateY(-2px); }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
+`
+const SecondaryActionBtn = styled.button`
+  width: 100%; padding: 0.7rem;
+  background: #fff;
+  color: #7a4030; border: 1px solid rgba(184,92,56,0.35); border-radius: 12px;
+  font-weight: 600; font-size: 0.9rem; cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+  &:hover:not(:disabled) { background: #fdf6f0; border-color: #b85c38; }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+`
+const FallbackActions = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
 `
 const CODNotice = styled.div`
   margin-top: 1rem; padding: 1rem;

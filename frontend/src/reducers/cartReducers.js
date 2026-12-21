@@ -49,6 +49,11 @@ export const cartReducer = (
         ...state,
         cartItems: [],
       }
+    case 'USER_LOGOUT':
+      return {
+        cartItems: [],
+        shippingAddress: {},
+      }
     default:
       return state
   }

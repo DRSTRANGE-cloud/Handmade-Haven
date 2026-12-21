@@ -7,6 +7,13 @@ import Loader from '../components/Loader';
 import FormContainer from '../components/FormContainer';
 import { register } from '../actions/userActions';
 
+const normalizeRedirect = (search) => {
+  const raw = new URLSearchParams(search).get('redirect');
+  if (!raw) return '/';
+  const normalized = raw.startsWith('/') ? raw : `/${raw}`;
+  return normalized.startsWith('//') ? '/' : normalized;
+};
+
 const RegisterScreen = ({ location, history }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -19,11 +26,11 @@ const RegisterScreen = ({ location, history }) => {
   const userRegister = useSelector((state) => state.userRegister);
   const { loading, error, userInfo } = userRegister;
 
-  const redirect = location.search ? location.search.split('=')[1] : '/';
+  const redirect = normalizeRedirect(location.search);
 
   useEffect(() => {
     if (userInfo) {
-      history.push(redirect);
+      history.replace(redirect);
     }
   }, [history, userInfo, redirect]);
 
@@ -92,7 +99,7 @@ const RegisterScreen = ({ location, history }) => {
         <Row className="py-3">
           <Col>
             Have an Account?{' '}
-            <Link to={redirect ? `/login?redirect=${redirect}` : '/login'}>
+            <Link to={redirect !== '/' ? `/login?redirect=${encodeURIComponent(redirect)}` : '/login'}>
               Login
             </Link>
           </Col>
