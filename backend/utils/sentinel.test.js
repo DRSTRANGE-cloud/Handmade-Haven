@@ -232,13 +232,26 @@ test('never throws when Sentinel returns 500 or times out', async () => {
   }
 })
 
-test('logout route emits LOGOUT only for valid tokens and always returns 200', async () => {
+test('logout route emits LOGOUT only for valid tokens and always returns 200', async (t) => {
   setConfig()
   const originalJwtSecret = process.env.JWT_SECRET
   process.env.JWT_SECRET = 'test-jwt-secret'
   const { default: express } = await import('express')
   const { default: jwt } = await import('jsonwebtoken')
+  const { default: User } = await import('../models/userModel.js')
   const { default: userRoutes } = await import('../routes/userRoutes.js')
+
+  t.mock.method(User, 'findById', (id) => {
+    assert.equal(id, 'user-123')
+    return {
+      select(fields) {
+        assert.equal(fields, 'name')
+        return {
+          lean: () => Promise.resolve({ name: 'Ada Lovelace' }),
+        }
+      },
+    }
+  })
 
   const originalFetch = globalThis.fetch
   const emitted = []
@@ -291,7 +304,7 @@ test('logout route emits LOGOUT only for valid tokens and always returns 200', a
     assert.equal(emitted.length, 1)
     assert.equal(emitted[0].event_type, 'LOGOUT')
     assert.equal(emitted[0].user_identifier, 'user-123')
-    assert.deepEqual(emitted[0].metadata, {})
+    assert.deepEqual(emitted[0].metadata, { user_label: 'Ada' })
   } finally {
     await new Promise((resolve) => server.close(resolve))
     globalThis.fetch = originalFetch
@@ -314,4 +327,110 @@ test('normalizeIp handles IPv4, IPv6, loopbacks, mapped IPv4, and rejects malfor
   assert.equal(normalizeIp(null), null)
   assert.equal(normalizeIp('not-an-ip'), null)
   assert.equal(normalizeIp('999.999.999.999'), null)
+})
+
+const captureWithOptions = async (eventType, req, options = {}) => {
+  const originalFetch = globalThis.fetch
+  let payload = null
+  let called = false
+  globalThis.fetch = async (_url, init) => {
+    called = true
+    payload = JSON.parse(init.body)
+    return { status: 201 }
+  }
+  try {
+    track(eventType, req, options)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    return { called, payload }
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+}
+
+test('user_label is added from userName and ignores caller-supplied metadata.user_label', async () => {
+  setConfig()
+  const { payload } = await captureWithOptions('LOGIN_SUCCESS', request, {
+    userId: 'user-1',
+    userName: 'Grace Hopper',
+    metadata: { role: 'buyer', user_label: 'Spoofed' },
+  })
+  assert.deepEqual(payload.metadata, { role: 'buyer', user_label: 'Grace' })
+
+  const { payload: spoofAttempt } = await captureWithOptions('LOGIN_SUCCESS', request, {
+    userId: 'user-1',
+    metadata: { role: 'buyer', user_label: 'Spoofed' },
+  })
+  assert.deepEqual(spoofAttempt.metadata, { role: 'buyer' })
+})
+
+test('user_label falls back to req.user.name only when req.user._id matches userId', async () => {
+  setConfig()
+  const matchedReq = { ...request, user: { _id: 'user-42', name: 'Asha Rao' } }
+  const { payload: matched } = await captureWithOptions('REGISTER', matchedReq, {
+    userId: 'user-42',
+  })
+  assert.deepEqual(matched.metadata, { user_label: 'Asha' })
+
+  const mismatchedReq = { ...request, user: { _id: 'admin-1', name: 'Admin Name' } }
+  const { payload: mismatched } = await captureWithOptions('REGISTER', mismatchedReq, {
+    userId: 'user-42',
+  })
+  assert.deepEqual(mismatched.metadata, {})
+})
+
+test('user_label keeps only the first whitespace-separated token with control chars removed', async () => {
+  setConfig()
+  const { payload } = await captureWithOptions('LOGIN_SUCCESS', request, {
+    userId: 'user-1',
+    userName: '\u0000  Meera\u0007\nNair  ',
+    metadata: { role: 'buyer' },
+  })
+  assert.equal(payload.metadata.user_label, 'Meera')
+
+  const { payload: empty } = await captureWithOptions('LOGIN_SUCCESS', request, {
+    userId: 'user-1',
+    userName: '  \t\u0000\u001f  ',
+    metadata: { role: 'buyer' },
+  })
+  assert.equal('user_label' in empty.metadata, false)
+})
+
+test('user_label is truncated at 40 characters', async () => {
+  setConfig()
+  const longFirst = 'A'.repeat(55)
+  const { payload } = await captureWithOptions('REGISTER', request, {
+    userId: 'user-1',
+    userName: `${longFirst} Surname`,
+  })
+  assert.equal(payload.metadata.user_label, 'A'.repeat(40))
+  assert.equal(payload.metadata.user_label.length, 40)
+})
+
+test('user_label is absent for null and unknown identifiers', async () => {
+  setConfig()
+  const { payload: nullId } = await captureWithOptions('LOGIN_FAILED', request, {
+    userId: null,
+    userName: 'Ghost User',
+    metadata: { reason: 'unknown_user' },
+  })
+  assert.equal('user_label' in nullId.metadata, false)
+
+  const unknownId = unknownEmailId('nobody@example.com')
+  const { payload: unknown } = await captureWithOptions('LOGIN_FAILED', request, {
+    userId: unknownId,
+    userName: 'Ghost User',
+    metadata: { reason: 'unknown_user' },
+  })
+  assert.equal('user_label' in unknown.metadata, false)
+})
+
+test('user_label is not emitted when telemetry is disabled', async () => {
+  setConfig('false')
+  const { called, payload } = await captureWithOptions('LOGIN_SUCCESS', request, {
+    userId: 'user-1',
+    userName: 'Grace Hopper',
+    metadata: { role: 'buyer' },
+  })
+  assert.equal(called, false)
+  assert.equal(payload, null)
 })

@@ -29,6 +29,14 @@ const metadataAllowlist = {
 
 const truncateString = (value, length = 200) => value.slice(0, length)
 
+export const firstName = (value) => {
+  if (typeof value !== 'string') return null
+  const cleaned = value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g, '').trim()
+  if (!cleaned) return null
+  const token = cleaned.split(/\s+/)[0].slice(0, 40)
+  return token || null
+}
+
 export const normalizeIp = (value) => {
   if (typeof value !== 'string') return null
   let candidate = value.trim()
@@ -120,7 +128,7 @@ const cleanMetadata = (eventType, metadata) => {
   )
 }
 
-export const track = (eventType, req, { userId, metadata = {} } = {}) => {
+export const track = (eventType, req, { userId, userName, metadata = {} } = {}) => {
   try {
     if (process.env.SENTINEL_ENABLED !== 'true') return
     const { SENTINEL_API_URL, SENTINEL_APP_ID, SENTINEL_API_KEY } = process.env
@@ -133,10 +141,21 @@ export const track = (eventType, req, { userId, metadata = {} } = {}) => {
 
     const filteredMetadata = cleanMetadata(eventType, metadata)
     if (filteredMetadata === null) return
+    const normalizedUserId = userId == null ? null : String(userId)
+    const isRealUserId =
+      normalizedUserId !== null &&
+      normalizedUserId !== '' &&
+      !normalizedUserId.startsWith('unknown:')
+    if (isRealUserId) {
+      const sameReqUser =
+        req?.user?._id != null && String(req.user._id) === normalizedUserId
+      const label = firstName(userName) || (sameReqUser ? firstName(req.user?.name) : null)
+      if (label) filteredMetadata.user_label = label
+    }
     const payload = {
       application_id: SENTINEL_APP_ID,
       event_type: eventType,
-      user_identifier: userId == null ? null : String(userId),
+      user_identifier: normalizedUserId,
       ip_address: normalizeIp(req?.ip),
       user_agent: truncateString(
         req?.get?.('user-agent') || req?.headers?.['user-agent'] || '',

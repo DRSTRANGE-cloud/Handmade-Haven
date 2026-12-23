@@ -18,6 +18,7 @@ The emitter is fire-and-forget. Telemetry failure must never change what the sho
 
 - `user_identifier`: the Mongo user `_id` as a string when the user is known. Failed login for an unknown email: `unknown:` + first 16 hex chars of HMAC-SHA256(lowercased email, `SENTINEL_ID_SECRET`). No identity (public routes, invalid token): null.
   Why: every rule correlates by identifier. A raw email is personal data, and an identifier that changes between events breaks correlation.
+- `metadata.user_label` (reserved metadata key, not in any per-event allowlist): first name only (trimmed, first whitespace-separated token, control characters removed, max 40 chars) attached after allowlist filtering when a real user id is present (never an email). Absent when empty, when `user_identifier` is `null`, or when `user_identifier` starts with `unknown:`.
 - `ip_address`: `req.ip` with Express `trust proxy` set from env.
   Why: behind Render without it every event carries the proxy's address and every IP rule becomes meaningless.
 - `user_agent`: request header, truncated to 256 chars.

@@ -1,6 +1,7 @@
 import express from 'express'
 import jwt from 'jsonwebtoken'
 import { track } from '../utils/sentinel.js'
+import User from '../models/userModel.js'
 const router = express.Router()
 import {
   authUser,
@@ -25,7 +26,17 @@ router.post('/logout', (req, res) => {
   if (token) {
     try {
       const decoded = jwt.verify(token, process.env.JWT_SECRET)
-      if (decoded?.id) track('LOGOUT', req, { userId: decoded.id })
+      if (decoded?.id) {
+        User.findById(decoded.id)
+          .select('name')
+          .lean()
+          .then((user) => {
+            track('LOGOUT', req, { userId: decoded.id, userName: user?.name })
+          })
+          .catch(() => {
+            track('LOGOUT', req, { userId: decoded.id })
+          })
+      }
     } catch {}
   }
   res.status(200).json({ message: 'Logged out' })

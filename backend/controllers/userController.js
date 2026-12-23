@@ -17,6 +17,7 @@ const authUser = asyncHandler(async (req, res) => {
   if (user && (await user.matchPassword(password))) {
     track('LOGIN_SUCCESS', req, {
       userId: user._id,
+      userName: user.name,
       metadata: { role: getRole(user) },
     })
     res.json({
@@ -30,6 +31,7 @@ const authUser = asyncHandler(async (req, res) => {
   } else {
     track('LOGIN_FAILED', req, {
       userId: user?._id || unknownEmailId(email),
+      ...(user ? { userName: user.name } : {}),
       metadata: { reason: user ? 'bad_password' : 'unknown_user' },
     })
     res.status(401)
@@ -57,7 +59,7 @@ const registerUser = asyncHandler(async (req, res) => {
   })
 
   if (user) {
-    track('REGISTER', req, { userId: user._id })
+    track('REGISTER', req, { userId: user._id, userName: user.name })
     res.status(201).json({
       _id: user._id,
       name: user.name,
